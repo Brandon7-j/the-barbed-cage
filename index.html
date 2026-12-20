@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evil Devil</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #1e1b4b;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      user-select: none;
+    }
+    .hud {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      min-height: 28px;
+      font-weight: 700;
+    }
+    #warn { min-height: 22px; color: #fde047; text-align: center; }
+    .game-shell { width: min(800px, 96vw); }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 800 / 360;
+      border: 2px solid #6366f1;
+      border-radius: 8px;
+      background: #0f172a;
+      touch-action: none;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: min(800px, 96vw);
+      margin-top: 10px;
+    }
+    .pad {
+      min-height: 52px;
+      border: none;
+      border-radius: 8px;
+      background: #312e81;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      touch-action: none;
+    }
+    .mini {
+      border: none;
+      border-radius: 6px;
+      background: #4c1d95;
+      color: #fff;
+      padding: 6px 10px;
+      font-weight: 700;
+    }
+    #saveBox {
+      display: none;
+      margin-top: 12px;
+      gap: 8px;
+    }
+    #saveBox input {
+      padding: 8px;
+      border: 1px solid #6366f1;
+      border-radius: 6px;
+    }
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15,23,42,0.94);
+    }
+    #startCard {
+      width: min(380px, 90vw);
+      padding: 20px;
+      border: 2px solid #6366f1;
+      border-radius: 12px;
+      background: #1e1b4b;
+      text-align: center;
+    }
+    #startUsername {
+      width: 100%;
+      margin: 12px 0;
+      padding: 10px;
+      border: 1px solid #6366f1;
+      border-radius: 8px;
+    }
+    #startGameBtn {
+      width: 100%;
+      min-height: 48px;
+    }
+    table {
+      margin-top: 12px;
+      border-collapse: collapse;
+      min-width: 320px;
+    }
+    th, td {
+      border: 1px solid #4338ca;
+      padding: 6px 10px;
+      text-align: center;
+    }
+    .hud-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    @media (max-width: 520px) {
+      body { padding: 6px; }
+      .hud { gap: 6px; font-size: 13px; }
+      .controls { gap: 6px; }
+      .pad { min-height: 46px; font-size: 16px; }
+      table { width: 100%; min-width: 0; font-size: 12px; }
+      th, td { padding: 4px; }
+    }
+  </style>
+<!-- RESPONSIVE_THEATER_START -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: 100dvh !important;
+    overflow-x: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    background: #0b1026;
+    touch-action: manipulation;
+  }
+
+  /* Compact top HUD & buttons */
+  #lvl, #deaths, #timer, #points {
+    white-space: nowrap;
+  }
+  #warn {
+    min-height: 20px;
+    text-align: center;
+    padding: 2px 10px;
+    font-size: 13px;
+  }
+
+  /* PC Theater Mode (Cinema Stage across full width) */
+  .theater-stage {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 8px 0 !important;
+    transition: background 0.2s ease, padding 0.2s ease;
+  }
+  body.theater-mode {
+    background: #020617 !important;
+  }
+  body.theater-mode .theater-stage {
+    width: 100vw !important;
+    background: #000000 !important;
+    border-top: 1px solid #1e293b !important;
+    border-bottom: 1px solid #1e293b !important;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75) !important;
+    padding: 10px 0 !important;
+  }
+  body.theater-mode #game {
+    width: min(98vw, calc(78vh * 800 / 360)) !important;
+    height: auto !important;
+    max-height: 78vh !important;
+    aspect-ratio: 800 / 360 !important;
+    display: block !important;
+    border-radius: 6px !important;
+  }
+  body:not(.theater-mode) #game {
+    width: min(92vw, 900px) !important;
+    height: auto !important;
+    aspect-ratio: 800 / 360 !important;
+    display: block !important;
+  }
+
+  /* Fullscreen boost */
+  :fullscreen .theater-stage {
+    padding: 4px 0 !important;
+    background: #000000 !important;
+  }
+  :fullscreen #game {
+    width: min(100vw, calc(84vh * 800 / 360)) !important;
+    max-height: 84vh !important;
+  }
+
+  /* Sleek touch/button bar on PC */
+  .touch-controls-bar {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: min(94vw, 720px) !important;
+    margin: 8px auto !important;
+    padding: 0 8px !important;
+  }
+  .touch-controls-bar button {
+    flex: 1 1 0 !important;
+    min-height: 40px !important;
+    touch-action: manipulation !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+
+  /* Responsive Leaderboard Table */
+  table {
+    width: min(96vw, 680px) !important;
+    max-width: 100% !important;
+    margin: 8px auto 18px !important;
+  }
+
+  /* Mobile / Phone Portrait Layout */
+  @media (max-width: 768px) {
+    body, body.theater-mode {
+      padding: 4px 0 10px !important;
+    }
+    body.theater-mode .theater-stage, .theater-stage {
+      width: 100vw !important;
+      padding: 4px 0 !important;
+      background: #000000 !important;
+    }
+    body.theater-mode #game, body:not(.theater-mode) #game {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      max-height: 56dvh !important;
+      border-radius: 0 !important;
+    }
+    .touch-controls-bar {
+      width: 100vw !important;
+      padding: 6px 8px !important;
+      gap: 8px !important;
+      margin: 6px 0 !important;
+    }
+    .touch-controls-bar button {
+      min-height: 54px !important;
+      font-size: 16px !important;
+      font-weight: 700 !important;
+    }
+    button.mini {
+      padding: 5px 8px !important;
+      font-size: 12px !important;
+    }
+  }
+
+  /* Mobile Landscape (Handheld Console Fit) */
+  @media (max-height: 520px) and (orientation: landscape) {
+    body.theater-mode #game, body:not(.theater-mode) #game {
+      width: min(96vw, calc(66dvh * 800 / 360)) !important;
+      max-height: 66dvh !important;
+    }
+    .touch-controls-bar {
+      width: min(96vw, 600px) !important;
+      margin: 4px auto !important;
+    }
+    .touch-controls-bar button {
+      min-height: 38px !important;
+      font-size: 14px !important;
+    }
+  }
+</style>
+<!-- RESPONSIVE_THEATER_END -->
+<!-- MAP_OVERLAY_START -->
+<style>
+  #levelMapOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(2, 6, 23, 0.94);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    overflow-y: auto;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #levelMapCard {
+    width: min(96vw, 940px);
+    max-height: 94dvh;
+    overflow-y: auto;
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: #f8fafc;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .map-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 10px;
+  }
+  .map-head-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .map-happy-face {
+    flex-shrink: 0;
+    animation: mapBob 1.8s ease-in-out infinite;
+  }
+  .map-happy-face .wink-eye {
+    transform-origin: 31.5px 19.5px;
+    animation: mapWink 2.2s infinite;
+  }
+  @keyframes mapBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  @keyframes mapWink {
+    0%, 72%, 100% { transform: scaleY(1); }
+    78%, 90% { transform: scaleY(0.18); }
+  }
+  .map-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fef08a;
+  }
+  .map-sub {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+  .map-legend {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .map-legend .leg {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid;
+  }
+  .map-legend .easy { color: #4ade80; border-color: #4ade80; background: rgba(22,101,52,0.45); }
+  .map-legend .norm { color: #facc15; border-color: #facc15; background: rgba(133,77,14,0.45); }
+  .map-legend .diff { color: #fb7185; border-color: #fb7185; background: rgba(136,19,55,0.45); }
+  .map-body {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .map-board-wrap {
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .map-board-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  #mapBoard {
+    position: relative;
+    width: 100%;
+    height: 420px;
+  }
+  #mapSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #mapNodes {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(6, 70px);
+    width: 100%;
+    height: 420px;
+  }
+  .map-node {
+    justify-self: center;
+    align-self: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2.5px solid #475569;
+    background: #0f172a;
+    color: #f8fafc;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    touch-action: manipulation;
+  }
+  .map-node:hover { transform: scale(1.08); }
+  .map-node .n-num { font-size: 14px; font-weight: 800; line-height: 1; }
+  .map-node .n-tag { font-size: 8px; font-weight: 800; margin-top: 2px; letter-spacing: 0.03em; }
+  .map-node.tier-easy { border-color: #22c55e; }
+  .map-node.tier-normal { border-color: #eab308; }
+  .map-node.tier-difficult { border-color: #f43f5e; }
+  .map-node.is-cleared { background: #14532d; border-color: #4ade80; color: #ecfdf5; }
+  .map-node.is-next { background: #0c4a6e; border-color: #38bdf8; box-shadow: 0 0 0 4px rgba(56,189,248,0.28); }
+  .map-node.is-current { background: #422006; border-color: #fde047; box-shadow: 0 0 0 4px rgba(250,204,21,0.25); }
+  .map-node.is-locked { opacity: 0.56; }
+  .map-node.is-selected { transform: scale(1.12); box-shadow: 0 0 0 3px #f8fafc, 0 0 14px rgba(248,250,252,0.45); opacity: 1; }
+  #mapInspector {
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .insp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .insp-lvl { font-size: 16px; font-weight: 800; margin-right: 8px; }
+  .insp-tier {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1.5px solid;
+  }
+  .insp-status { font-size: 11px; font-weight: 800; }
+  #mapMiniCanvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    background: #0b1220;
+  }
+  .insp-mini-key {
+    font-size: 10px;
+    color: #94a3b8;
+    line-height: 1.3;
+  }
+  .insp-tricks {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .trick-chip {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .trick-chip b { font-size: 12px; color: #fde68a; }
+  .trick-chip span { font-size: 11px; color: #cbd5e1; }
+  .insp-nav {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .insp-nav button { flex: 1; }
+  .map-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-top: 1px solid #1e293b;
+    padding-top: 10px;
+  }
+  .map-stats { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+  .map-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .map-next-btn {
+    background: #16a34a;
+    color: #ffffff;
+    border: 2px solid #4ade80;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .map-next-btn:hover { background: #15803d; }
+  @media (max-width: 780px) {
+    #levelMapCard { padding: 10px; gap: 10px; }
+    .map-body { grid-template-columns: 1fr; }
+    #mapBoard { height: 360px; }
+    #mapNodes { grid-template-rows: repeat(6, 60px); height: 360px; }
+    .map-node { width: 44px; height: 44px; }
+    .map-node .n-num { font-size: 12px; }
+    .map-node .n-tag { font-size: 7px; }
+    .map-actions { width: 100%; }
+    .map-next-btn { flex: 1; }
+  }
+</style>
+<!-- MAP_OVERLAY_END -->
+</head>
+<body>
+  <div id="startOverlay">
+    <div id="startCard">
+      <h2>EVIL DEVIL 4.0</h2>
+      <p>Enter your username to load or resume your records.</p>
+      <input id="startUsername" type="text" maxlength="20" autocomplete="username" placeholder="Username">
+      <button id="startGameBtn" class="mini" type="button">START GAME</button>
+      <p id="startUsernameMessage" style="color:#fca5a5"></p>
+    </div>
+  </div>
+  <div class="hud">
+    <span id="lvl">Level: 1/30</span>
+    <span id="deaths">Deaths: 0</span>
+    <span id="timer">Time: 0.0s</span>
+    <span id="points">Score: 100/100</span>
+    <div class="hud-actions">
+      <button id="muteSfxBtn" class="mini" type="button">Sound: ON</button>
+      <button id="muteMusicBtn" class="mini" type="button">Music: ON</button>
+      <button id="restartBtn" class="mini" type="button">Restart</button>
+    </div>
+  </div>
+  <div id="warn"></div>
+  <div class="game-shell">
+    <canvas id="game" width="800" height="360"></canvas>
+  </div>
+  <div class="controls">
+    <button id="left" class="pad" type="button">LEFT</button>
+    <button id="jump" class="pad" type="button">JUMP</button>
+    <button id="right" class="pad" type="button">RIGHT</button>
+  </div>
+  <div id="saveBox">
+    <input id="playerName" type="text" maxlength="16" placeholder="Player name">
+    <button id="saveBtn" class="mini" type="button">Save Score</button>
+  </div>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Player</th><th>Score</th><th>Deaths</th><th>Time</th></tr>
+    </thead>
+    <tbody id="scoresBody"></tbody>
+  </table>
+  <script src="./audio.js"></script>
+  <script src="./game.js?v=1797780650"></script>
+</body>
+</html>
