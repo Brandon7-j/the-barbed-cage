@@ -3,901 +3,213 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>THE BARBED CAGE</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #1e1b4b;
-      color: #f8fafc;
-      font-family: system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 12px;
-      user-select: none;
-    }
-    .hud {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      min-height: 28px;
-      font-weight: 700;
-    }
-    #warn { min-height: 22px; color: #fde047; text-align: center; }
-    .game-shell { width: min(800px, 96vw); }
-    canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 800 / 360;
-      border: 2px solid #6366f1;
-      border-radius: 8px;
-      background: #0f172a;
-      touch-action: none;
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      width: min(800px, 96vw);
-      margin-top: 10px;
-    }
-    .pad {
-      min-height: 52px;
-      border: none;
-      border-radius: 8px;
-      background: #312e81;
-      color: #fff;
-      font-size: 18px;
-      font-weight: 800;
-      touch-action: none;
-    }
-    .mini {
-      border: none;
-      border-radius: 6px;
-      background: #4c1d95;
-      color: #fff;
-      padding: 6px 10px;
-      font-weight: 700;
-    }
-    #saveBox {
-      display: none;
-      margin-top: 12px;
-      gap: 8px;
-    }
-    #saveBox input {
-      padding: 8px;
-      border: 1px solid #6366f1;
-      border-radius: 6px;
-    }
-    #startOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(15,23,42,0.94);
-    }
-    #startCard {
-      width: min(380px, 90vw);
-      padding: 20px;
-      border: 2px solid #6366f1;
-      border-radius: 12px;
-      background: #1e1b4b;
-      text-align: center;
-    }
-    #startUsername {
-      width: 100%;
-      margin: 12px 0;
-      padding: 10px;
-      border: 1px solid #6366f1;
-      border-radius: 8px;
-    }
-    #startGameBtn {
-      width: 100%;
-      min-height: 48px;
-    }
-    table {
-      margin-top: 12px;
-      border-collapse: collapse;
-      min-width: 320px;
-    }
-    th, td {
-      border: 1px solid #4338ca;
-      padding: 6px 10px;
-      text-align: center;
-    }
-    .hud-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      width: 100%;
-    }
-    @media (max-width: 520px) {
-      body { padding: 6px; }
-      .hud { gap: 6px; font-size: 13px; }
-      .controls { gap: 6px; }
-      .pad { min-height: 46px; font-size: 16px; }
-      table { width: 100%; min-width: 0; font-size: 12px; }
-      th, td { padding: 4px; }
-    }
-  </style>
-<!-- MAP_OVERLAY_START -->
-<style>
-  #levelMapOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9998;
-    background: rgba(2, 6, 23, 0.94);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-    overflow-y: auto;
-    font-family: system-ui, -apple-system, sans-serif;
-  }
-  #levelMapCard {
-    width: min(96vw, 940px);
-    max-height: 94dvh;
-    overflow-y: auto;
-    background: #0f172a;
-    border: 2px solid #334155;
-    border-radius: 14px;
-    padding: 14px 16px;
-    color: #f8fafc;
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .map-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    border-bottom: 1px solid #1e293b;
-    padding-bottom: 10px;
-  }
-  .map-head-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .map-happy-face {
-    flex-shrink: 0;
-    animation: mapBob 1.8s ease-in-out infinite;
-  }
-  .map-happy-face .wink-eye {
-    transform-origin: 31.5px 19.5px;
-    animation: mapWink 2.2s infinite;
-  }
-  @keyframes mapBob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-  }
-  @keyframes mapWink {
-    0%, 72%, 100% { transform: scaleY(1); }
-    78%, 90% { transform: scaleY(0.18); }
-  }
-  .map-title {
-    font-size: 17px;
-    font-weight: 800;
-    color: #fef08a;
-  }
-  .map-sub {
-    font-size: 12px;
-    color: #cbd5e1;
-    margin-top: 2px;
-  }
-  .map-legend {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .map-legend .leg {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    border: 1px solid;
-  }
-  .map-legend .easy { color: #4ade80; border-color: #4ade80; background: rgba(22,101,52,0.45); }
-  .map-legend .norm { color: #facc15; border-color: #facc15; background: rgba(133,77,14,0.45); }
-  .map-legend .diff { color: #fb7185; border-color: #fb7185; background: rgba(136,19,55,0.45); }
-  .map-body {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 14px;
-    align-items: start;
-  }
-  .map-board-wrap {
-    background: #020617;
-    border: 1px solid #1e293b;
-    border-radius: 10px;
-    padding: 8px 10px;
-  }
-  .map-board-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: #94a3b8;
-    margin-bottom: 6px;
-    text-align: center;
-  }
-  #mapBoard {
-    position: relative;
-    width: 100%;
-    height: 420px;
-  }
-  #mapSvg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-  #mapNodes {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    grid-template-rows: repeat(6, 70px);
-    width: 100%;
-    height: 420px;
-  }
-  .map-node {
-    justify-self: center;
-    align-self: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: 2.5px solid #475569;
-    background: #0f172a;
-    color: #f8fafc;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
-    touch-action: manipulation;
-  }
-  .map-node:hover { transform: scale(1.08); }
-  .map-node .n-num { font-size: 14px; font-weight: 800; line-height: 1; }
-  .map-node .n-tag { font-size: 8px; font-weight: 800; margin-top: 2px; letter-spacing: 0.03em; }
-  .map-node.tier-easy { border-color: #22c55e; }
-  .map-node.tier-normal { border-color: #eab308; }
-  .map-node.tier-difficult { border-color: #f43f5e; }
-  .map-node.is-cleared { background: #14532d; border-color: #4ade80; color: #ecfdf5; }
-  .map-node.is-next { background: #0c4a6e; border-color: #38bdf8; box-shadow: 0 0 0 4px rgba(56,189,248,0.28); }
-  .map-node.is-current { background: #422006; border-color: #fde047; box-shadow: 0 0 0 4px rgba(250,204,21,0.25); }
-  .map-node.is-locked { opacity: 0.56; }
-  .map-node.is-selected { transform: scale(1.12); box-shadow: 0 0 0 3px #f8fafc, 0 0 14px rgba(248,250,252,0.45); opacity: 1; }
-  #mapInspector {
-    background: #020617;
-    border: 1px solid #1e293b;
-    border-radius: 10px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .insp-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .insp-lvl { font-size: 16px; font-weight: 800; margin-right: 8px; }
-  .insp-tier {
-    font-size: 10px;
-    font-weight: 800;
-    padding: 2px 8px;
-    border-radius: 5px;
-    border: 1.5px solid;
-  }
-  .insp-status { font-size: 11px; font-weight: 800; }
-  #mapMiniCanvas {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 6px;
-    background: #0b1220;
-  }
-  .insp-mini-key {
-    font-size: 10px;
-    color: #94a3b8;
-    line-height: 1.3;
-  }
-  .insp-tricks {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-  .trick-chip {
-    background: #0f172a;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 7px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .trick-chip b { font-size: 12px; color: #fde68a; }
-  .trick-chip span { font-size: 11px; color: #cbd5e1; }
-  .insp-nav {
-    display: flex;
-    gap: 8px;
-    justify-content: space-between;
-  }
-  .insp-nav button { flex: 1; }
-  .map-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    border-top: 1px solid #1e293b;
-    padding-top: 10px;
-  }
-  .map-stats { font-size: 12px; color: #cbd5e1; font-weight: 600; }
-  .map-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .map-next-btn {
-    background: #16a34a;
-    color: #ffffff;
-    border: 2px solid #4ade80;
-    border-radius: 8px;
-    padding: 9px 18px;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .map-next-btn:hover { background: #15803d; }
-  @media (max-width: 780px) {
-    #levelMapCard { padding: 10px; gap: 10px; }
-    .map-body { grid-template-columns: 1fr; }
-    #mapBoard { height: 360px; }
-    #mapNodes { grid-template-rows: repeat(6, 60px); height: 360px; }
-    .map-node { width: 44px; height: 44px; }
-    .map-node .n-num { font-size: 12px; }
-    .map-node .n-tag { font-size: 7px; }
-    .map-actions { width: 100%; }
-    .map-next-btn { flex: 1; }
-  }
-</style>
-<!-- MAP_OVERLAY_END -->
-<!-- TBC_ICON_START -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%230f172a' stroke='%23f59e0b' stroke-width='2'/%3E%3Cpath d='M9 5v22M16 5v22M23 5v22' stroke='%23f8fafc' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M5 12l4-2 3 4 4-4 4 4 3-4 4 2M5 20l4 2 3-4 4 4 4-4 3 4 4-2' fill='none' stroke='%23fb7185' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<!-- TBC_ICON_END -->
-<!-- A04_RESPONSIVE_START -->
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html {
-    font-size: 100%;
-    -webkit-text-size-adjust: 100%;
-  }
-  body {
-    margin: 0 !important;
-    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important;
-    width: 100% !important;
-    min-height: 100vh !important;
-    min-height: 100dvh !important;
-    overflow-x: hidden !important;
-    overflow-x: clip !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    background: #020617 !important;
-    color: #f8fafc;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: clamp(0.82rem, 0.76rem + 0.3vw, 1rem);
-    touch-action: manipulation;
-    overscroll-behavior-y: contain;
-  }
-
-  /* Defensive fluid media & embeds for future assets */
-  img, video, iframe {
-    max-width: 100%;
-    height: auto;
-  }
-  .media-cover {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-  }
-  .embed-fluid {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-  }
-  .embed-fluid iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-
-  /* Mobile-first Header, HUD & Collapsible Drawer */
-  .tbc-topbar {
-    position: relative;
-    z-index: 50;
-    width: 100%;
-    max-width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.3rem 0.45rem;
-    padding: max(0.35rem, env(safe-area-inset-top, 0px)) clamp(0.4rem, 2.2vw, 1rem) 0.3rem;
-    background: #0f172a;
-    border-bottom: 0.0625rem solid #1e293b;
-  }
-  .tbc-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-  .tbc-brand-icon {
-    width: clamp(1.15rem, 3.8vw, 1.5rem);
-    height: clamp(1.15rem, 3.8vw, 1.5rem);
-    flex-shrink: 0;
-  }
-  .tbc-heading {
-    margin: 0 !important;
-    font-size: clamp(0.84rem, 0.68rem + 1vw, 1.2rem) !important;
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: 0.03em;
-    color: #fef08a;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .tbc-hud {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.25rem 0.55rem;
-    flex: 1 1 100%;
-    order: 3;
-    font-size: clamp(0.7rem, 0.64rem + 0.3vw, 0.88rem);
-    font-weight: 600;
-    color: #e2e8f0;
-    min-width: 0;
-  }
-  .tbc-hud span {
-    white-space: nowrap;
-    overflow-wrap: anywhere;
-  }
-  .tbc-menu-toggle {
-    flex: 0 0 auto;
-    order: 2;
-    min-height: 2.75rem;
-    min-width: 3.4rem;
-    padding: 0.3rem 0.7rem;
-    font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.88rem);
-    font-weight: 700;
-    border-radius: 0.5rem;
-    touch-action: manipulation;
-  }
-  .tbc-drawer {
-    display: none;
-    position: absolute;
-    top: calc(100% + 0.25rem);
-    right: max(0.45rem, env(safe-area-inset-right, 0px));
-    z-index: 65;
-    width: min(92vw, 24rem);
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    padding: 0.6rem;
-    background: rgba(15, 23, 42, 0.98);
-    border: 0.0625rem solid #475569;
-    border-radius: 0.75rem;
-    box-shadow: 0 0.9rem 2.2rem rgba(0, 0, 0, 0.7);
-  }
-  .tbc-drawer.is-open {
-    display: flex;
-  }
-  .tbc-drawer button,
-  button.mini {
-    min-height: 2.75rem;
-    padding: 0.35rem 0.68rem;
-    font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.88rem);
-    border-radius: 0.45rem;
-    touch-action: manipulation;
-  }
-  .tbc-drawer button {
-    flex: 1 1 6.5rem;
-  }
-
-  /* Warning bar */
-  #warn {
-    width: 100%;
-    max-width: 100%;
-    min-height: 1.25rem;
-    padding: 0.15rem 0.6rem;
-    text-align: center;
-    font-size: clamp(0.7rem, 0.64rem + 0.3vw, 0.85rem);
-    overflow-wrap: anywhere;
-  }
-
-  /* Mobile-first Game Stage (Portrait base) */
-  .theater-stage {
-    position: relative;
-    width: 100% !important;
-    max-width: 100%;
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    padding: 0.2rem 0 !important;
-    background: #000000 !important;
-    border-top: 0.0625rem solid #1e293b;
-    border-bottom: 0.0625rem solid #1e293b;
-  }
-  #game {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    max-height: 54dvh !important;
-    aspect-ratio: 800 / 360 !important;
-    display: block !important;
-    border-radius: 0 !important;
-  }
-
-  /* Touch controls (Left + Right grouped for left thumb, Jump on right thumb) */
-  .touch-controls-bar {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: stretch !important;
-    justify-content: flex-start !important;
-    gap: clamp(0.4rem, 2vw, 0.7rem) !important;
-    width: 100% !important;
-    max-width: 45rem !important;
-    margin: 0.45rem auto !important;
-    padding: 0 clamp(0.45rem, 2vw, 0.75rem) !important;
-  }
-  .touch-controls-bar button {
-    min-height: 3.35rem !important;
-    min-width: 3rem !important;
-    font-size: clamp(0.88rem, 0.78rem + 0.6vw, 1.05rem) !important;
-    font-weight: 800 !important;
-    border-radius: 0.65rem !important;
-    touch-action: none !important;
-    user-select: none !important;
-    -webkit-user-select: none !important;
-    -webkit-touch-callout: none !important;
-  }
-  #left { order: 1; flex: 1 1 0; }
-  #right { order: 2; flex: 1 1 0; }
-  #jump { order: 3; flex: 1.3 1 0; margin-left: auto; }
-
-  /* Start Card & Save Box fluid fit */
-  #startOverlay {
-    padding: 0.75rem !important;
-    overflow-y: auto !important;
-  }
-  #startCard {
-    width: min(94vw, 26rem) !important;
-    max-height: 92dvh !important;
-    overflow-y: auto !important;
-    padding: clamp(0.85rem, 3vw, 1.4rem) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 0.6rem !important;
-  }
-  .tbc-start-brand .tbc-brand-icon {
-    width: 2.2rem;
-    height: 2.2rem;
-  }
-  #startCard h1, #startCard h2 {
-    margin: 0 !important;
-    font-size: clamp(1.1rem, 0.85rem + 1.4vw, 1.55rem) !important;
-    text-align: center;
-  }
-  #startUsername, #playerName {
-    width: 100%;
-    max-width: 18rem;
-    min-height: 2.75rem;
-    font-size: 1rem;
-    padding: 0.45rem 0.7rem;
-  }
-  #startGameBtn, #saveBtn {
-    min-height: 2.75rem;
-    min-width: 8rem;
-    font-size: clamp(0.88rem, 0.8rem + 0.4vw, 1rem);
-  }
-  #saveBox {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    width: min(96%, 32rem);
-    margin: 0.5rem auto;
-  }
-
-  /* Scroll-safe Leaderboard Table */
-  .table-scroll {
-    width: min(96%, 44rem);
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    margin: 0.5rem auto 1.2rem;
-  }
-  .table-scroll table {
-    width: 100% !important;
-    min-width: 18rem;
-    max-width: none !important;
-    margin: 0 !important;
-    border-collapse: collapse;
-  }
-  .table-scroll th, .table-scroll td {
-    padding: 0.35rem 0.45rem;
-    font-size: clamp(0.72rem, 0.66rem + 0.3vw, 0.9rem);
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  /* Fluid Campaign Map Override (replaces fixed px board heights) */
-  #levelMapCard {
-    width: min(96vw, 58rem) !important;
-    max-height: 94dvh !important;
-    padding: clamp(0.6rem, 2vw, 1rem) !important;
-    gap: clamp(0.5rem, 1.5vw, 0.85rem) !important;
-  }
-  #mapBoard {
-    height: auto !important;
-    min-height: 18rem;
-  }
-  #mapNodes {
-    height: auto !important;
-    grid-template-rows: repeat(6, minmax(3rem, 1fr)) !important;
-    row-gap: 0.25rem;
-  }
-  .map-node {
-    width: clamp(2.45rem, 7vw, 3.25rem) !important;
-    height: clamp(2.45rem, 7vw, 3.25rem) !important;
-  }
-  .map-next-btn {
-    min-height: 2.75rem;
-  }
-
-  /* Slanted Phone / Short Landscape Console Mode (Samsung A04, iPhone, Pixel, etc.) */
-  @media (max-height: 32.5rem) and (orientation: landscape) {
-    .tbc-topbar {
-      flex-wrap: nowrap;
-      min-height: 2.2rem;
-      padding: max(0.15rem, env(safe-area-inset-top, 0px)) max(0.45rem, env(safe-area-inset-right, 0px)) 0.15rem max(0.45rem, env(safe-area-inset-left, 0px));
-      gap: 0.35rem;
-    }
-    .tbc-brand {
-      flex: 0 1 auto;
-      max-width: 11rem;
-    }
-    .tbc-heading {
-      font-size: clamp(0.68rem, 1.8vw, 0.88rem) !important;
-    }
-    .tbc-hud {
-      order: 2;
-      flex: 1 1 auto;
-      flex-wrap: nowrap;
-      justify-content: center;
-      overflow-x: auto;
-      gap: 0.35rem 0.6rem;
-      font-size: clamp(0.66rem, 1.5vw, 0.78rem);
-      scrollbar-width: none;
-    }
-    .tbc-hud::-webkit-scrollbar { display: none; }
-    .tbc-menu-toggle {
-      order: 3;
-      min-height: 1.95rem;
-      min-width: 3rem;
-      padding: 0.18rem 0.55rem;
-      font-size: 0.74rem;
-    }
-    #warn:empty {
-      display: none;
-    }
-    #warn {
-      position: fixed;
-      top: 2.35rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 35;
-      width: auto;
-      max-width: 82vw;
-      background: rgba(15, 23, 42, 0.88);
-      border-radius: 0.35rem;
-      padding: 0.1rem 0.55rem;
-      pointer-events: none;
-      font-size: 0.7rem;
-    }
-    .theater-stage {
-      width: 100% !important;
-      height: calc(100vh - 2.35rem) !important;
-      height: calc(var(--vvh, 100dvh) - 2.35rem) !important;
-      min-height: 11.5rem;
-      padding: 0 !important;
-      flex: 0 0 auto;
-    }
-    #game {
-      width: min(100%, calc((100vh - 2.4rem) * 800 / 360)) !important;
-      width: min(100%, calc((var(--vvh, 100dvh) - 2.4rem) * 800 / 360)) !important;
-      height: auto !important;
-      max-height: 100% !important;
-      aspect-ratio: 800 / 360 !important;
-    }
-    .touch-controls-bar.is-overlay {
-      position: absolute !important;
-      left: 0 !important;
-      right: 0 !important;
-      bottom: max(0.35rem, env(safe-area-inset-bottom, 0px)) !important;
-      z-index: 40 !important;
-      max-width: none !important;
-      width: 100% !important;
-      margin: 0 !important;
-      padding: 0 max(0.45rem, env(safe-area-inset-right, 0px)) 0 max(0.45rem, env(safe-area-inset-left, 0px)) !important;
-      align-items: flex-end !important;
-      gap: 0.35rem !important;
-      pointer-events: none !important;
-    }
-    .touch-controls-bar.is-overlay button {
-      pointer-events: auto !important;
-      background: rgba(15, 23, 42, 0.58) !important;
-      color: #f8fafc !important;
-      border: 0.095rem solid rgba(148, 163, 184, 0.6) !important;
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      font-size: clamp(0.7rem, 1.8vw, 0.86rem) !important;
-      padding: 0.25rem 0.35rem !important;
-    }
-    .touch-controls-bar.is-overlay #left,
-    .touch-controls-bar.is-overlay #right {
-      flex: 0 0 auto !important;
-      min-width: clamp(2.85rem, 8.2vw, 3.6rem) !important;
-      min-height: clamp(2.85rem, 16dvh, 3.7rem) !important;
-      border-radius: 0.7rem !important;
-    }
-    .touch-controls-bar.is-overlay #jump {
-      flex: 0 0 auto !important;
-      margin-left: auto !important;
-      min-width: clamp(3.6rem, 10.5vw, 4.9rem) !important;
-      min-height: clamp(3.25rem, 19dvh, 4.2rem) !important;
-      border-radius: 999px !important;
-      border-color: rgba(56, 189, 248, 0.72) !important;
-    }
-    .map-body {
-      grid-template-columns: 1.15fr 1fr !important;
-    }
-    #mapBoard { min-height: 13.5rem; }
-    #mapNodes { grid-template-rows: repeat(6, minmax(2.2rem, 1fr)) !important; }
-    .map-node { width: 2.25rem !important; height: 2.25rem !important; }
-  }
-
-  /* Tablet & Desktop (Progressive min-width expansion) */
-  @media (min-width: 48rem) and (min-height: 32.5625rem) {
-    .tbc-topbar {
-      flex-wrap: nowrap;
-      justify-content: space-between;
-      padding: 0.45rem 1.25rem;
-      gap: 0.75rem;
-    }
-    .tbc-brand { flex: 0 0 auto; }
-    .tbc-hud {
-      order: 2;
-      flex: 1 1 auto;
-      justify-content: center;
-      flex-wrap: nowrap;
-      gap: 0.9rem;
-    }
-    .tbc-menu-toggle {
-      display: none !important;
-    }
-    .tbc-drawer {
-      order: 3;
-      position: static;
-      display: flex !important;
-      flex: 0 0 auto;
-      width: auto;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      padding: 0;
-      background: transparent;
-      border: 0;
-      box-shadow: none;
-      gap: 0.35rem;
-    }
-    .tbc-drawer button {
-      flex: 0 0 auto;
-      min-height: 2.25rem;
-      padding: 0.28rem 0.6rem;
-    }
-    body.theater-mode .theater-stage {
-      width: 100vw !important;
-      padding: 0.65rem 0 !important;
-      box-shadow: 0 0.75rem 2.25rem rgba(0, 0, 0, 0.75);
-    }
-    body.theater-mode #game {
-      width: min(98vw, calc(75dvh * 800 / 360)) !important;
-      max-height: 75dvh !important;
-      border-radius: 0.4rem !important;
-    }
-    body:not(.theater-mode) #game {
-      width: min(92vw, 56.25rem) !important;
-      max-height: 68dvh !important;
-    }
-    .touch-controls-bar button {
-      min-height: 2.75rem !important;
-    }
-  }
-
-  /* Fullscreen Boost */
-  :fullscreen .theater-stage {
-    background: #000000 !important;
-    padding: 0 !important;
-  }
-  :fullscreen #game {
-    width: min(100vw, calc(86dvh * 800 / 360)) !important;
-    max-height: 86dvh !important;
-  }
-</style>
-<!-- A04_RESPONSIVE_END -->
+  <title>THE BARBED CAGE by BRANDON</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%230f172a' stroke='%23f59e0b' stroke-width='2'/%3E%3Cpath d='M9 5v22M16 5v22M23 5v22' stroke='%23f8fafc' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M5 12l4-2 3 4 4-4 4 4 3-4 4 2M5 20l4 2 3-4 4 4 4-4 3 4 4-2' fill='none' stroke='%23fb7185' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css?v=1797803637">
 </head>
-<body>
-  <div id="startOverlay">
-    <div id="startCard">
-      <h2>THE BARBED CAGE 4.0</h2>
-      <p>Enter your username to load or resume your records.</p>
-      <input id="startUsername" type="text" maxlength="20" autocomplete="username" placeholder="Username">
-      <button id="startGameBtn" class="mini" type="button">START GAME</button>
-      <p id="startUsernameMessage" style="color:#fca5a5"></p>
+<body class="theater-mode">
+  <div id="gameShell">
+    <header id="tbcTopbar" class="tbc-topbar">
+      <div class="tbc-brand">
+        <svg class="tbc-brand-icon" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"></rect>
+          <path d="M9 5v22M16 5v22M23 5v22" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"></path>
+          <path d="M5 12l4-2 3 4 4-4 4 4 3-4 4 2M5 20l4 2 3-4 4 4 4-4 3 4 4-2" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <h1 class="tbc-heading">THE BARBED CAGE <span class="brand-by">by <span class="brand-dev">BRANDON</span></span></h1>
+      </div>
+
+      <div class="tbc-hud">
+        <span id="lvl">Lvl 1/30 (Easy)</span>
+        <span id="points">Score: 0</span>
+        <span id="deaths">Deaths: 0</span>
+        <span id="timer">0.0s</span>
+      </div>
+
+      <button id="tbcMenuBtn" class="tbc-menu-toggle" type="button" aria-expanded="false" aria-controls="tbcDrawer">Menu</button>
+
+      <nav id="tbcDrawer" class="tbc-drawer" aria-label="Game controls">
+        <button id="pauseBtn" class="mini" type="button">Pause</button>
+        <button id="mapBtn" class="mini" type="button">Map</button>
+        <button id="restartBtn" class="mini" type="button">Restart</button>
+        <button id="homeBtn" class="mini" type="button">Home</button>
+        <button id="newRunBtn" class="mini danger" type="button">New Run</button>
+        <button id="muteSfxBtn" class="mini" type="button">Sound: ON</button>
+        <button id="muteMusicBtn" class="mini" type="button">Music: ON</button>
+        <button id="motionBtn" class="mini" type="button">Shake: ON</button>
+        <button id="theaterBtn" class="mini" type="button">Theater: ON</button>
+        <button id="fullscreenBtn" class="mini" type="button">Fullscreen</button>
+        <button id="shareBtn" class="mini accent" type="button">Share</button>
+      
+        <!-- DEV_MENU_START -->
+        <button id="devBtn" class="mini dev-menu-btn" type="button">Developer</button>
+        <div class="drawer-dev-card" role="note" aria-label="Developer info">
+          <span class="drawer-dev-label">Developer</span>
+          <span class="brand-dev drawer-dev-name">Brandon Odeny</span>
+          <span class="drawer-dev-role">Junior Full Stack Developer</span>
+        </div>
+        <!-- DEV_MENU_END -->
+      </nav>
+    </header>
+
+    <div id="statusStrip">
+      <span id="chipJumps" class="chip">JUMPS 2/2</span>
+      <span id="chipFails" class="chip">FAILS 0/5</span>
+      <span id="chipFlags"></span>
+    </div>
+
+    <div id="warn" role="status" aria-live="polite"></div>
+
+    <main id="theaterStage" class="theater-stage">
+      <canvas id="game" width="800" height="360"></canvas>
+    </main>
+
+    <div id="touchControls" class="touch-controls-bar">
+      <button id="left" type="button">LEFT</button>
+      <button id="right" type="button">RIGHT</button>
+      <button id="jump" type="button">JUMP</button>
+    </div>
+
+    <div id="saveBox">
+      <input id="playerName" type="text" maxlength="16" placeholder="Your name for leaderboard">
+      <button id="saveBtn" class="primary-btn" type="button">SAVE SCORE</button>
+      <button id="victoryShareBtn" class="mini accent" type="button">SHARE SCORE</button>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Player</th><th>Score</th><th>Deaths</th><th>Time</th></tr>
+        </thead>
+        <tbody id="scoresBody"></tbody>
+      </table>
+    </div>
+
+    <footer class="page-footer">
+      THE BARBED CAGE <span class="brand-by">by <span class="brand-dev">BRANDON</span></span> &middot; Keys: Arrows/WASD, Space/Shift (x2 Double Jump), P (Pause), T (Theater), F (Fullscreen)
+    </footer>
+  </div>
+
+  <!-- Start / Home Overlay -->
+  <div id="startOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div id="startCard" class="modal-card">
+      <svg class="tbc-brand-icon" viewBox="0 0 32 32" width="42" height="42" style="width:2.6rem;height:2.6rem" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"></rect>
+        <path d="M9 5v22M16 5v22M23 5v22" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"></path>
+        <path d="M5 12l4-2 3 4 4-4 4 4 3-4 4 2M5 20l4 2 3-4 4 4 4-4 3 4 4-2" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <h2 id="startTitle">THE BARBED CAGE</h2>
+      <div class="dev-hero">by <span class="brand-dev">BRANDON</span></div>
+      <p class="start-sub">30 trap levels (Easy, Normal, Difficult). 2 tricks per stage, double jump enabled. Fail a level more than 5 times and you drop back one level.</p>
+      <input id="startUsername" type="text" maxlength="16" placeholder="Enter your player name">
+      <div id="startUsernameMessage" class="start-msg"></div>
+      <div class="start-btns">
+        <button id="startGameBtn" class="primary-btn" type="button">START GAME</button>
+        <button id="startNewRunBtn" class="mini danger" type="button" style="display:none">NEW RUN (LVL 1)</button>
+      </div>
     </div>
   </div>
-  <div class="hud">
-    <span id="lvl">Level: 1/30</span>
-    <span id="deaths">Deaths: 0</span>
-    <span id="timer">Time: 0.0s</span>
-    <span id="points">Score: 100/100</span>
-    <div class="hud-actions">
-      <button id="muteSfxBtn" class="mini" type="button">Sound: ON</button>
-      <button id="muteMusicBtn" class="mini" type="button">Music: ON</button>
-      <button id="restartBtn" class="mini" type="button">Restart</button>
+
+  <!-- Pause Overlay -->
+  <div id="pauseOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="modal-card">
+      <h3 id="pauseTitle">PAUSED</h3>
+      <div class="dev-hero">THE BARBED CAGE by <span class="brand-dev">BRANDON</span></div>
+      <div class="pause-btns">
+        <button id="resumeBtn" class="primary-btn" type="button">RESUME</button>
+        <button id="pauseMapBtn" class="mini" type="button">VIEW MAP</button>
+        <button id="pauseRestartBtn" class="mini" type="button">RESTART LEVEL</button>
+        <button id="pauseHomeBtn" class="mini" type="button">HOME</button>
+      </div>
     </div>
   </div>
-  <div id="warn"></div>
-  <div class="game-shell">
-    <canvas id="game" width="800" height="360"></canvas>
+
+  <!-- 30-Level Campaign Map Overlay -->
+  <div id="levelMapOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <div id="levelMapCard">
+      <div class="map-head">
+        <div class="map-head-left">
+          <svg class="map-happy-face" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" fill="#facc15" stroke="#fde047" stroke-width="2.5"></circle>
+            <circle cx="14" cy="28" r="3.4" fill="rgba(244,63,94,0.45)"></circle>
+            <circle cx="34" cy="28" r="3.4" fill="rgba(244,63,94,0.45)"></circle>
+            <circle cx="16.5" cy="19.5" r="2.8" fill="#0f172a"></circle>
+            <path class="wink-eye" d="M 28.5 19.5 Q 31.5 16.5 34.5 19.5" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"></path>
+            <path d="M 14.5 27.5 Q 24 37.5 33.5 27.5" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"></path>
+          </svg>
+          <div>
+            <div id="mapTitle" class="map-title">LEVEL MAP</div>
+            <div id="mapSubtitle" class="map-sub">Browse the campaign trail below.</div>
+          </div>
+        </div>
+        <div class="map-legend">
+          <span class="leg easy">Easy 1-10</span>
+          <span class="leg norm">Normal 11-20</span>
+          <span class="leg diff">Difficult 21-30</span>
+        </div>
+      </div>
+
+      <div class="map-body">
+        <div class="map-board-wrap">
+          <div class="map-board-label">30-LEVEL TRAIL PLAN</div>
+          <div id="mapBoard">
+            <svg id="mapSvg" viewBox="0 0 500 420" preserveAspectRatio="none"></svg>
+            <div id="mapNodes"></div>
+          </div>
+        </div>
+
+        <div id="mapInspector">
+          <div class="insp-top">
+            <div>
+              <span id="inspLevelTitle" class="insp-lvl">Level 1/30</span>
+              <span id="inspTierBadge" class="insp-tier">EASY</span>
+            </div>
+            <span id="inspStatus" class="insp-status">UP NEXT</span>
+          </div>
+          <canvas id="mapMiniCanvas" width="280" height="126"></canvas>
+          <div class="insp-mini-key">Cleared levels reveal full trap blueprints. Locked stages stay classified.</div>
+          <div id="inspTricks" class="insp-tricks"></div>
+          <div class="insp-nav">
+            <button id="mapPrevBtn" type="button" class="mini">&lt; Prev Plan</button>
+            <button id="mapBrowseNextBtn" type="button" class="mini">Next Plan &gt;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-foot">
+        <div id="mapStats" class="map-stats">Score: 0 | Deaths: 0 | Time: 0.0s</div>
+        <div class="map-actions">
+          <span class="brand-by">by <span class="brand-dev">BRANDON</span></span>
+          <button id="mapShareBtn" type="button" class="mini accent">Share</button>
+          <button id="mapHomeBtn" type="button" class="mini">Home</button>
+          <button id="mapNextBtn" type="button" class="primary-btn">NEXT LEVEL &gt;</button>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="controls">
-    <button id="left" class="pad" type="button">LEFT</button>
-    <button id="jump" class="pad" type="button">JUMP</button>
-    <button id="right" class="pad" type="button">RIGHT</button>
+
+  
+  <!-- DEV_MODAL_START -->
+  <div id="devOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="devTitle">
+    <div class="modal-card">
+      <span class="drawer-dev-label">Developer</span>
+      <h3 id="devTitle"><span class="brand-dev">Brandon Odeny</span></h3>
+      <p class="dev-modal-role">Junior Full Stack Developer</p>
+      <p class="start-sub">Creator of THE BARBED CAGE</p>
+      <div class="pause-btns">
+        <button id="devCloseBtn" class="primary-btn" type="button">CLOSE</button>
+      </div>
+    </div>
   </div>
-  <div id="saveBox">
-    <input id="playerName" type="text" maxlength="16" placeholder="Player name">
-    <button id="saveBtn" class="mini" type="button">Save Score</button>
-  </div>
-  <table>
-    <thead>
-      <tr><th>#</th><th>Player</th><th>Score</th><th>Deaths</th><th>Time</th></tr>
-    </thead>
-    <tbody id="scoresBody"></tbody>
-  </table>
-  <script src="./audio.js"></script>
-  <script src="./game.js?v=1797801828"></script>
-  <script src="./responsive.js?v=1797801828"></script>
+  <!-- DEV_MODAL_END -->
+
+  <div id="toastPop" role="status" aria-live="polite"></div>
+
+  <script src="./sfx.js?v=1797803172"></script>
+  <script src="./storage.js?v=1797803172"></script>
+  <script src="./levels.js?v=1797803172"></script>
+  <script src="./render.js?v=1797803172"></script>
+  <script src="./engine.js?v=1797803172"></script>
+  <script src="./ui.js?v=1797803637"></script>
 </body>
 </html>
