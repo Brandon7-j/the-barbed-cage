@@ -717,3 +717,14 @@ body.reduced-motion .map-happy-face .wink-eye { animation: none !important; }
   .dev-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
 }
 /* DEV_MENU_CSS_END */
+/* START_LABEL_CSS_START */
+.start-label {
+  width: 100%;
+  max-width: 18rem;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: -0.35rem;
+}
+/* START_LABEL_CSS_END */
