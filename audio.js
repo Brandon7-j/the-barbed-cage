@@ -1,4 +1,4 @@
-﻿const SFX = (() => {
+const SFX = (() => {
   let ctx = null, sfxMuted = false, musicMuted = false;
   let activeTrack = null;
   let lastTrackIndex = -1;
@@ -58,7 +58,7 @@
     } catch (e) {}
   }
 
-  // Best fit for Level Devil: ROCKS (sharp stone fracture + dry gravel crumble)
+  // Best fit for THE BARBED CAGE: ROCKS (sharp stone fracture + dry gravel crumble)
   function crackSound() {
     if (musicMuted) return;
     try {
