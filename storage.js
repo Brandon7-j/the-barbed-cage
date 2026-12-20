@@ -1,46 +1,151 @@
-(() => {
-  "use strict";
-  const TBC = (window.TBC = window.TBC || {});
-  const SCORES_KEY = "tbc_scores_v2";
-  const STATE_KEY = "tbc_run_state_v2";
+const SCORES_KEY = "tbc_scores_v4";
+const STATE_KEY = "tbc_run_state_v4";
+const SIG_SALT = "tbc#v4|odeny|cage-guard";
+const MAX_SCORE_CAP = 8000;
+const MAX_SCORES = 20;
 
-  function safeParse(raw, fb) {
-    if (raw === null || raw === undefined) return fb;
-    const s = String(raw).trim();
-    if (!s || s === "undefined" || s === "null" || s === "NaN") return fb;
-    try { return JSON.parse(s); } catch (_) { return fb; }
+function signData(obj) {
+  const str = SIG_SALT + "|" + JSON.stringify(obj);
+  let h1 = 0x811c9dc5;
+  let h2 = 5381;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 = ((h2 << 5) + h2 + c) >>> 0;
   }
+  return h1.toString(36) + "-" + h2.toString(36);
+}
 
-  function loadScores() {
-    const parsed = safeParse(localStorage.getItem(SCORES_KEY), []);
-    return Array.isArray(parsed) ? parsed : [];
+function cleanName(raw) {
+  return String(raw || "Player").replace(/[\u0000-\u001F<>]/g, "").trim().slice(0, 16) || "Player";
+}
+
+function readSigned(key) {
+  let raw = null;
+  try { raw = localStorage.getItem(key); } catch (_) { return { ok: false, data: null, tampered: false }; }
+  if (!raw || raw.length > 16384) return { ok: false, data: null, tampered: !!raw };
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch (_) { return { ok: false, data: null, tampered: true }; }
+  if (!parsed || typeof parsed !== "object" || typeof parsed.sig !== "string" || !("d" in parsed)) {
+    return { ok: false, data: null, tampered: true };
   }
-
-  function saveScore(entry) {
-    const rows = loadScores();
-    rows.push({
-      name: (entry.name || "Player").trim().slice(0, 16) || "Player",
-      score: Math.max(0, Math.round(Number(entry.score) || 0)),
-      deaths: Math.max(0, parseInt(entry.deaths || 0, 10) || 0),
-      time: Number((Number(entry.time) || 0).toFixed(1))
-    });
-    rows.sort((a, b) => (b.score - a.score) || (a.deaths - b.deaths) || (a.time - b.time));
-    try { localStorage.setItem(SCORES_KEY, JSON.stringify(rows.slice(0, 20))); } catch (_) {}
-    return loadScores();
+  if (signData(parsed.d) !== parsed.sig) {
+    return { ok: false, data: null, tampered: true };
   }
+  return { ok: true, data: parsed.d, tampered: false };
+}
 
-  function loadState() {
-    const s = safeParse(localStorage.getItem(STATE_KEY), null);
-    return (s && typeof s === "object") ? s : null;
+function writeSigned(key, data) {
+  try {
+    const wrapped = { d: data, sig: signData(data) };
+    localStorage.setItem(key, JSON.stringify(wrapped));
+  } catch (_) {}
+}
+
+function sanitizeScoreEntry(e) {
+  if (!e || typeof e !== "object") return null;
+  const score = Math.round(Number(e.score));
+  const deaths = parseInt(e.deaths, 10);
+  if (!Number.isFinite(score) || score < 0 || score > MAX_SCORE_CAP) return null;
+  if (!Number.isFinite(deaths) || deaths < 0 || deaths > 100000) return null;
+  return { name: cleanName(e.name), score, deaths };
+}
+
+function loadScores() {
+  const res = readSigned(SCORES_KEY);
+  if (!res.ok || !Array.isArray(res.data)) {
+    if (res.tampered) { try { localStorage.removeItem(SCORES_KEY); } catch (_) {} }
+    return [];
   }
-
-  function saveState(payload) {
-    try { localStorage.setItem(STATE_KEY, JSON.stringify(payload)); } catch (_) {}
+  const clean = [];
+  for (let i = 0; i < Math.min(res.data.length, MAX_SCORES); i++) {
+    const item = sanitizeScoreEntry(res.data[i]);
+    if (item) clean.push(item);
   }
+  return clean;
+}
 
-  function clearRunState() {
+function saveScore(entry) {
+  const safe = sanitizeScoreEntry(entry);
+  if (!safe) return loadScores();
+  const rows = loadScores();
+  rows.push(safe);
+  rows.sort((a, b) => (b.score - a.score) || (a.deaths - b.deaths));
+  const trimmed = rows.slice(0, MAX_SCORES);
+  writeSigned(SCORES_KEY, trimmed);
+  return trimmed;
+}
+
+function sanitizeClearedList(list) {
+  const seen = Object.create(null);
+  const out = [];
+  if (!Array.isArray(list)) return out;
+  for (let i = 0; i < Math.min(list.length, 30); i++) {
+    const n = parseInt(list[i], 10);
+    if (Number.isInteger(n) && n >= 0 && n < 30 && !seen[n]) {
+      seen[n] = true;
+      out.push(n);
+    }
+  }
+  out.sort((a, b) => a - b);
+  return out;
+}
+
+function loadState() {
+  const res = readSigned(STATE_KEY);
+  if (!res.ok || !res.data || typeof res.data !== "object" || Array.isArray(res.data)) {
+    if (res.tampered) { try { localStorage.removeItem(STATE_KEY); } catch (_) {} }
+    return { state: null, tampered: res.tampered };
+  }
+  const d = res.data;
+  const clearedList = sanitizeClearedList(d.clearedList);
+  const maxUnlocked = Math.max(0, Math.min(29, parseInt(d.maxUnlocked, 10) || 0));
+  const levelIdx = Math.max(0, Math.min(maxUnlocked, parseInt(d.levelIdx, 10) || 0));
+  const score = Math.max(0, Math.min(MAX_SCORE_CAP, Math.round(Number(d.score) || 0)));
+  const deathsCount = Math.max(0, Math.min(100000, parseInt(d.deathsCount, 10) || 0));
+  const levelFails = Math.max(0, Math.min(5, parseInt(d.levelFails, 10) || 0));
+
+  // Consistency check: cannot claim score > 0 with zero cleared levels and level 1
+  if (clearedList.length === 0 && maxUnlocked === 0 && score > 0) {
     try { localStorage.removeItem(STATE_KEY); } catch (_) {}
+    return { state: null, tampered: true };
   }
 
-  TBC.storage = { loadScores, saveScore, loadState, saveState, clearRunState };
-})();
+  return {
+    tampered: false,
+    state: {
+      levelIdx,
+      maxUnlocked,
+      score,
+      deathsCount,
+      levelFails,
+      won: !!d.won && clearedList.length >= 30,
+      saveOpen: !!d.saveOpen && !!d.won,
+      started: !!d.started,
+      activeUsername: typeof d.activeUsername === "string" ? cleanName(d.activeUsername) : "",
+      clearedList,
+      sfxOn: typeof d.sfxOn === "boolean" ? d.sfxOn : true,
+      musicOn: typeof d.musicOn === "boolean" ? d.musicOn : true,
+      theaterOn: typeof d.theaterOn === "boolean" ? d.theaterOn : true,
+      reducedMotion: typeof d.reducedMotion === "boolean" ? d.reducedMotion : false,
+      currentSide: d.currentSide === "RIGHT" ? "RIGHT" : "LEFT",
+      mapOpen: !!d.mapOpen,
+      mapMode: (d.mapMode === "clear" || d.mapMode === "victory" || d.mapMode === "browse") ? d.mapMode : "browse",
+      mapSelectedIdx: Math.max(0, Math.min(29, parseInt(d.mapSelectedIdx, 10) || 0)),
+      pendingNextIdx: Math.max(0, Math.min(29, parseInt(d.pendingNextIdx, 10) || 0)),
+      clearedLvlNum: Math.max(0, Math.min(30, parseInt(d.clearedLvlNum, 10) || 0)),
+      playerX: Number.isFinite(Number(d.playerX)) ? Math.round(Number(d.playerX)) : null,
+      playerY: Number.isFinite(Number(d.playerY)) ? Math.round(Number(d.playerY)) : null,
+      gravDir: d.gravDir === -1 ? -1 : 1,
+      playerScale: (Number(d.playerScale) >= 0.5 && Number(d.playerScale) <= 1.6) ? Number(d.playerScale) : 1
+    }
+  };
+}
+
+function saveState(payload) {
+  if (!payload || typeof payload !== "object") return;
+  writeSigned(STATE_KEY, payload);
+}
+
+export const storage = Object.freeze({ loadScores, saveScore, loadState, saveState });

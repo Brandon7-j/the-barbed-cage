@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>THE BARBED CAGE by BRANDON</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta name="referrer" content="no-referrer">
+  <title>THE BARBED CAGE</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%230f172a' stroke='%23f59e0b' stroke-width='2'/%3E%3Cpath d='M9 5v22M16 5v22M23 5v22' stroke='%23f8fafc' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M5 12l4-2 3 4 4-4 4 4 3-4 4 2M5 20l4 2 3-4 4 4 4-4 3 4 4-2' fill='none' stroke='%23fb7185' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=1797805105">
+  <link rel="stylesheet" href="./styles.css?v=1797807915">
 </head>
 <body class="theater-mode">
   <div id="gameShell">
@@ -16,49 +18,61 @@
           <path d="M9 5v22M16 5v22M23 5v22" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"></path>
           <path d="M5 12l4-2 3 4 4-4 4 4 3-4 4 2M5 20l4 2 3-4 4 4 4-4 3 4 4-2" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
-        <h1 class="tbc-heading">THE BARBED CAGE <span class="brand-by">by <span class="brand-dev">BRANDON</span></span></h1>
-      </div>
-
-      <div class="tbc-hud">
-        <span id="lvl">Lvl 1/30 (Easy)</span>
-        <span id="points">Score: 0</span>
-        <span id="deaths">Deaths: 0</span>
-        <span id="timer">0.0s</span>
+        <h1 class="tbc-heading">THE BARBED CAGE</h1>
       </div>
 
       <button id="tbcMenuBtn" class="tbc-menu-toggle" type="button" aria-expanded="false" aria-controls="tbcDrawer">Menu</button>
 
-      <nav id="tbcDrawer" class="tbc-drawer" aria-label="Game controls">
-        <button id="pauseBtn" class="mini" type="button">Pause</button>
-        <button id="mapBtn" class="mini" type="button">Map</button>
-        <button id="restartBtn" class="mini" type="button">Restart</button>
-        <button id="homeBtn" class="mini" type="button">Home</button>
-        <button id="newRunBtn" class="mini danger" type="button">New Run</button>
-        <button id="muteSfxBtn" class="mini" type="button">Sound: ON</button>
-        <button id="muteMusicBtn" class="mini" type="button">Music: ON</button>
-        <button id="motionBtn" class="mini" type="button">Shake: ON</button>
-        <button id="theaterBtn" class="mini" type="button">Theater: ON</button>
-        <button id="fullscreenBtn" class="mini" type="button">Fullscreen</button>
-        <button id="shareBtn" class="mini accent" type="button">Share</button>
-      
-        <!-- DEV_MENU_START -->
-        <button id="devBtn" class="mini dev-menu-btn" type="button">Developer</button>
-        <div class="drawer-dev-card" role="note" aria-label="Developer info">
-          <span class="drawer-dev-label">Developer</span>
-          <span class="brand-dev drawer-dev-name">Brandon Odeny</span>
-          <span class="drawer-dev-role">Junior Full Stack Developer</span>
+      <nav id="tbcDrawer" class="tbc-drawer" aria-label="Game menu">
+        <div>
+          <div class="menu-section-title">Progress &amp; Status</div>
+          <div class="menu-stats">
+            <span id="lvl" class="chip">Level 1/30 (Easy)</span>
+            <span id="points" class="chip">Score: 0</span>
+            <span id="deaths" class="chip">Deaths: 0</span>
+            <span id="chipJumps" class="chip">Jumps: 2/2</span>
+            <span id="chipFails" class="chip">Fails: 0/5</span>
+            <span id="chipFlags"></span>
+          </div>
         </div>
-        <!-- DEV_MENU_END -->
+
+        <div>
+          <div class="menu-section-title">Controls &amp; Settings</div>
+          <div class="menu-btn-grid">
+            <button id="pauseBtn" class="mini" type="button">Pause</button>
+            <button id="mapBtn" class="mini" type="button">Map</button>
+            <button id="restartBtn" class="mini" type="button">Restart</button>
+            <button id="homeBtn" class="mini" type="button">Home</button>
+            <button id="newRunBtn" class="mini danger" type="button">New Run</button>
+            <button id="muteSfxBtn" class="mini" type="button">Sound: ON</button>
+            <button id="muteMusicBtn" class="mini" type="button">Music: ON</button>
+            <button id="motionBtn" class="mini" type="button">Shake: ON</button>
+            <button id="theaterBtn" class="mini" type="button">Theater: ON</button>
+            <button id="fullscreenBtn" class="mini" type="button">Fullscreen</button>
+            <button id="shareBtn" class="mini accent" type="button">Share</button>
+          </div>
+        </div>
+
+        <div class="drawer-dev-card" role="note" aria-label="Developer details">
+          <div class="menu-section-title no-mb">Developer &amp; Game Details</div>
+          <span class="brand-dev">Brandon Odeny</span>
+          <span class="drawer-dev-role">Junior Full Stack Developer</span>
+          <p class="drawer-dev-details">
+            Creator of THE BARBED CAGE — 30 trap levels (Easy, Normal, Difficult) with double jump and campaign map. Fail a level more than 5 times to drop back one level. Keys: Arrows/WASD + Space (x2 Jump), P (Pause), F (Fullscreen).
+          </p>
+        </div>
+
+        <details class="menu-scores">
+          <summary>Leaderboard (Tap to view)</summary>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Player</th><th>Score</th><th>Deaths</th></tr>
+            </thead>
+            <tbody id="scoresBody"></tbody>
+          </table>
+        </details>
       </nav>
     </header>
-
-    <div id="statusStrip">
-      <span id="chipJumps" class="chip">JUMPS 2/2</span>
-      <span id="chipFails" class="chip">FAILS 0/5</span>
-      <span id="chipFlags"></span>
-    </div>
-
-    <div id="warn" role="status" aria-live="polite"></div>
 
     <main id="theaterStage" class="theater-stage">
       <canvas id="game" width="800" height="360"></canvas>
@@ -69,31 +83,12 @@
       <button id="right" type="button">RIGHT</button>
       <button id="jump" type="button">JUMP</button>
     </div>
-
-    <div id="saveBox">
-      <input id="playerName" type="text" maxlength="16" placeholder="Your name for leaderboard">
-      <button id="saveBtn" class="primary-btn" type="button">SAVE SCORE</button>
-      <button id="victoryShareBtn" class="mini accent" type="button">SHARE SCORE</button>
-    </div>
-
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr><th>#</th><th>Player</th><th>Score</th><th>Deaths</th><th>Time</th></tr>
-        </thead>
-        <tbody id="scoresBody"></tbody>
-      </table>
-    </div>
-
-    <footer class="page-footer">
-      THE BARBED CAGE <span class="brand-by">by <span class="brand-dev">BRANDON</span></span> &middot; Keys: Arrows/WASD, Space/Shift (x2 Double Jump), P (Pause), T (Theater), F (Fullscreen)
-    </footer>
   </div>
 
   <!-- Start / Home Overlay -->
   <div id="startOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="startTitle">
     <div id="startCard" class="modal-card">
-      <svg class="tbc-brand-icon" viewBox="0 0 32 32" width="42" height="42" style="width:2.6rem;height:2.6rem" aria-hidden="true">
+      <svg class="tbc-brand-icon start-icon" viewBox="0 0 32 32" width="42" height="42" aria-hidden="true">
         <rect x="2" y="2" width="28" height="28" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"></rect>
         <path d="M9 5v22M16 5v22M23 5v22" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"></path>
         <path d="M5 12l4-2 3 4 4-4 4 4 3-4 4 2M5 20l4 2 3-4 4 4 4-4 3 4 4-2" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -104,7 +99,7 @@
       <div id="startUsernameMessage" class="start-msg"></div>
       <div class="start-btns">
         <button id="startGameBtn" class="primary-btn" type="button">START GAME</button>
-        <button id="startNewRunBtn" class="mini danger" type="button" style="display:none">NEW RUN (LVL 1)</button>
+        <button id="startNewRunBtn" class="mini danger is-hidden" type="button">NEW RUN (LVL 1)</button>
       </div>
     </div>
   </div>
@@ -113,12 +108,25 @@
   <div id="pauseOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
     <div class="modal-card">
       <h3 id="pauseTitle">PAUSED</h3>
-      <div class="dev-hero">THE BARBED CAGE by <span class="brand-dev">BRANDON</span></div>
       <div class="pause-btns">
         <button id="resumeBtn" class="primary-btn" type="button">RESUME</button>
         <button id="pauseMapBtn" class="mini" type="button">VIEW MAP</button>
         <button id="pauseRestartBtn" class="mini" type="button">RESTART LEVEL</button>
         <button id="pauseHomeBtn" class="mini" type="button">HOME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Save Score Modal -->
+  <div id="saveOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+    <div class="modal-card">
+      <h3 id="saveTitle">SAVE YOUR SCORE</h3>
+      <label class="start-label" for="playerName">Player Name</label>
+      <input id="playerName" type="text" maxlength="16" placeholder="Your name">
+      <div class="pause-btns">
+        <button id="saveBtn" class="primary-btn" type="button">SAVE SCORE</button>
+        <button id="victoryShareBtn" class="mini accent" type="button">SHARE</button>
+        <button id="saveCloseBtn" class="mini" type="button">CLOSE</button>
       </div>
     </div>
   </div>
@@ -176,9 +184,8 @@
       </div>
 
       <div class="map-foot">
-        <div id="mapStats" class="map-stats">Score: 0 | Deaths: 0 | Time: 0.0s</div>
+        <div id="mapStats" class="map-stats">Score: 0 | Deaths: 0</div>
         <div class="map-actions">
-          <span class="brand-by">by <span class="brand-dev">BRANDON</span></span>
           <button id="mapShareBtn" type="button" class="mini accent">Share</button>
           <button id="mapHomeBtn" type="button" class="mini">Home</button>
           <button id="mapNextBtn" type="button" class="primary-btn">NEXT LEVEL &gt;</button>
@@ -187,22 +194,8 @@
     </div>
   </div>
 
-  
-  <!-- DEV_MODAL_START -->
-  <div id="devOverlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="devTitle">
-    <div class="modal-card">
-      <span class="drawer-dev-label">Developer</span>
-      <h3 id="devTitle"><span class="brand-dev">Brandon Odeny</span></h3>
-      <p class="dev-modal-role">Junior Full Stack Developer</p>
-      <p class="start-sub">Creator of THE BARBED CAGE</p>
-      <div class="pause-btns">
-        <button id="devCloseBtn" class="primary-btn" type="button">CLOSE</button>
-      </div>
-    </div>
-  </div>
-  <!-- DEV_MODAL_END -->
-
   <div id="toastPop" role="status" aria-live="polite"></div>
-  <script src="./sfx.js?v=1797805105"></script>   <script src="./storage.js?v=1797805105"></script>   <script src="./levels.js?v=1797805105"></script>   <script src="./render.js?v=1797805105"></script>   <script src="./engine.js?v=1797805105"></script>   <script src="./ui.js?v=1797805105"></script>
+
+  <script type="module" src="./ui.js?v=1797807915"></script>
 </body>
 </html>
