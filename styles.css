@@ -281,3 +281,4 @@ button.mini.danger { background: #7f1d1d; border-color: #f87171; color: #fee2e2;
 
 @media (prefers-reduced-motion: reduce) { .brand-dev, .map-happy-face, .map-happy-face .wink-eye { animation: none !important; } }
 body.reduced-motion .brand-dev, body.reduced-motion .map-happy-face, body.reduced-motion .map-happy-face .wink-eye { animation: none !important; }
+.chip.flip { background: #701a75; color: #f5d0fe; border-color: #d946ef; }

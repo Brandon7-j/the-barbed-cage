@@ -1,8 +1,8 @@
-import { sfx } from "./sfx.js?v=1797807915";
-import { storage } from "./storage.js?v=1797807915";
-import { levels as L } from "./levels.js?v=1797807915";
-import { render } from "./render.js?v=1797807915";
-import { engine } from "./engine.js?v=1797807915";
+import { sfx } from "./sfx.js?v=1797879279";
+import { storage } from "./storage.js?v=1797879279";
+import { levels as L } from "./levels.js?v=1797879279";
+import { render } from "./render.js?v=1797879279";
+import { engine } from "./engine.js?v=1797879279";
 
 const PLAY_URL = "https://brandon7-j.github.io/the-barbed-cage/";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -284,7 +284,7 @@ function syncUI() {
   fChip.className = "chip" + (s.levelFails >= L.MAX_FAILS ? " danger" : (s.levelFails >= 4 ? " warn" : ""));
 
   const flagFrag = document.createDocumentFragment();
-  if (s.gravDir === -1) flagFrag.appendChild(makeChip("grav", "GRAV: UP"));
+  if (s.controlInverted) flagFrag.appendChild(makeChip("flip", "KEYS FLIPPED")); if (s.gravDir === -1) flagFrag.appendChild(makeChip("grav", "GRAV: UP")); if (s.jetpack) flagFrag.appendChild(makeChip("size", `JET ${s.jetFuel}%`)); if (s.autoRunner) flagFrag.appendChild(makeChip("warn", "AUTO-RUN")); if (s.hasClone) flagFrag.appendChild(makeChip("size", "CLONE"));
   if (s.playerScale < 0.9) flagFrag.appendChild(makeChip("size", "SIZE: TINY"));
   if (s.playerScale > 1.1) flagFrag.appendChild(makeChip("size", "SIZE: GIANT"));
   if (s.hasWrap) flagFrag.appendChild(makeChip("wrap", "WRAP ON"));
@@ -416,7 +416,7 @@ function bindEvents() {
   };
   bindHold("left", () => engine.setKey("left", true), () => engine.setKey("left", false));
   bindHold("right", () => engine.setKey("right", true), () => engine.setKey("right", false));
-  bindHold("jump", () => engine.requestJump(), () => {});
+  bindHold("jump", () => { engine.setJumpHeld(true); engine.setJumpHeld(true); engine.requestJump(); }, () => engine.setJumpHeld(false));
 
   window.addEventListener("keydown", (e) => {
     const s = engine.getSnapshot();
@@ -442,12 +442,12 @@ function bindEvents() {
     if (e.code === "ArrowRight" || e.code === "KeyD") engine.setKey("right", true);
     if ((e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space" || e.code === "ShiftLeft" || e.code === "ShiftRight") && !e.repeat) {
       e.preventDefault();
-      engine.requestJump();
+      engine.setJumpHeld(true); engine.requestJump();
     }
   });
   window.addEventListener("keyup", (e) => {
     if (e.code === "ArrowLeft" || e.code === "KeyA") engine.setKey("left", false);
-    if (e.code === "ArrowRight" || e.code === "KeyD") engine.setKey("right", false);
+    if (e.code === "ArrowRight" || e.code === "KeyD") engine.setKey("right", false); if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space" || e.code === "ShiftLeft" || e.code === "ShiftRight") engine.setJumpHeld(false);
   });
 
   window.addEventListener("resize", syncViewportLayout);

@@ -1,7 +1,7 @@
-import { sfx } from "./sfx.js?v=1797807915";
-import { storage } from "./storage.js?v=1797807915";
-import { levels as L } from "./levels.js?v=1797807915";
-import { render } from "./render.js?v=1797807915";
+import { sfx } from "./sfx.js?v=1797879279";
+import { storage } from "./storage.js?v=1797879279";
+import { levels as L } from "./levels.js?v=1797879279";
+import { render } from "./render.js?v=1797879279";
 
 const STEP = 1 / 60;
 const GRAVITY = 0.56;
@@ -20,7 +20,8 @@ const s = {
   lastClearBreakdown: "", clearedLvlNum: 0, pendingNextIdx: 0,
   mapOpen: false, mapMode: "clear", mapSelectedIdx: 0,
   theaterOn: true, reducedMotion: false,
-  gravDir: 1, playerScale: 1, facing: 1,
+  gravDir: 1, controlInverted: false, playerScale: 1, facing: 1,
+  onIce: false, jumpHeld: false, jetFuel: 100, glitchTimer: 0,
   squashX: 1, squashY: 1, screenShake: 0, hitstop: 0,
   ruleForbidDir: null, ruleGrace: 0, wrongMoveFrames: 0, portalCd: 0,
   deathDelay: 0, deathBanner: "", doorToast: 0, doorToastText: "",
@@ -28,6 +29,7 @@ const s = {
   warningTimer: 0, openFaceTimer: 120, animTick: 0,
   keys: { left: false, right: false },
   player: { x: 34, y: 280, vx: 0, vy: 0, w: 22, h: 30, grounded: false },
+  clone: null,
   airRings: [], particles: [], stage: null, standingPlat: null
 };
 
@@ -38,14 +40,13 @@ let lastHudKey = "";
 function clearKeys() {
   s.keys.left = false;
   s.keys.right = false;
+  s.jumpHeld = false;
   s.jumpBuf = 0;
 }
 
 function getClearedList() {
   const out = [];
-  for (let i = 0; i < L.TOTAL_LEVELS; i++) {
-    if (s.clearedSet[i]) out.push(i);
-  }
+  for (let i = 0; i < L.TOTAL_LEVELS; i++) if (s.clearedSet[i]) out.push(i);
   return out;
 }
 
@@ -53,35 +54,19 @@ function getSnapshot() {
   const st = s.stage;
   const btnTotal = st ? st.buttons.length : 0;
   let btnPressed = 0;
-  if (st) {
-    for (const b of st.buttons) if (b.pressed) btnPressed++;
-  }
+  if (st) for (const b of st.buttons) if (b.pressed) btnPressed++;
   return Object.freeze({
-    levelIdx: s.levelIdx,
-    maxUnlocked: s.maxUnlocked,
-    score: s.score,
-    deathsCount: s.deathsCount,
-    levelFails: s.levelFails,
-    jumpsLeft: s.jumpsLeft,
-    gravDir: s.gravDir,
-    playerScale: s.playerScale,
-    hasWrap: !!(st && st.hasWrap),
-    btnTotal,
-    btnPressed,
-    ruleForbidDir: s.ruleForbidDir,
-    won: s.won,
-    saveOpen: s.saveOpen,
-    started: s.started,
-    paused: s.paused,
-    mapOpen: s.mapOpen,
-    mapMode: s.mapMode,
-    mapSelectedIdx: s.mapSelectedIdx,
-    clearedLvlNum: s.clearedLvlNum,
-    pendingNextIdx: s.pendingNextIdx,
-    lastClearBreakdown: s.lastClearBreakdown,
-    theaterOn: s.theaterOn,
-    reducedMotion: s.reducedMotion,
-    activeUsername: s.activeUsername,
+    levelIdx: s.levelIdx, maxUnlocked: s.maxUnlocked, score: s.score,
+    deathsCount: s.deathsCount, levelFails: s.levelFails, jumpsLeft: s.jumpsLeft,
+    gravDir: s.gravDir, controlInverted: s.controlInverted, playerScale: s.playerScale,
+    hasWrap: !!(st && st.hasWrap), jetpack: !!(st && st.jetpack), jetFuel: Math.round(s.jetFuel),
+    autoRunner: !!(st && st.autoRunner), hasClone: !!s.clone,
+    btnTotal, btnPressed, ruleForbidDir: s.ruleForbidDir,
+    won: s.won, saveOpen: s.saveOpen, started: s.started, paused: s.paused,
+    mapOpen: s.mapOpen, mapMode: s.mapMode, mapSelectedIdx: s.mapSelectedIdx,
+    clearedLvlNum: s.clearedLvlNum, pendingNextIdx: s.pendingNextIdx,
+    lastClearBreakdown: s.lastClearBreakdown, theaterOn: s.theaterOn,
+    reducedMotion: s.reducedMotion, activeUsername: s.activeUsername,
     clearedList: Object.freeze(getClearedList())
   });
 }
@@ -90,19 +75,20 @@ function notifySync(force) {
   if (!uiCallbacks.onSync) return;
   const st = s.stage;
   const btnDone = st ? st.buttons.filter((b) => b.pressed).length : 0;
-  const key = `${s.levelIdx}|${s.score}|${s.deathsCount}|${s.levelFails}|${s.jumpsLeft}|${s.gravDir}|${s.playerScale}|${s.ruleForbidDir}|${btnDone}|${s.started}|${s.paused}|${s.mapOpen}|${s.mapSelectedIdx}|${s.won}|${s.saveOpen}`;
-  if (force || key !== lastHudKey) {
-    lastHudKey = key;
-    uiCallbacks.onSync();
-  }
+  const fuelBucket = Math.floor(s.jetFuel / 10);
+  const key = `${s.levelIdx}|${s.score}|${s.deathsCount}|${s.levelFails}|${s.jumpsLeft}|${s.gravDir}|${s.controlInverted}|${s.playerScale}|${fuelBucket}|${s.ruleForbidDir}|${btnDone}|${s.started}|${s.paused}|${s.mapOpen}|${s.mapSelectedIdx}|${s.won}|${s.saveOpen}`;
+  if (force || key !== lastHudKey) { lastHudKey = key; uiCallbacks.onSync(); }
 }
 
 function rectCircleHit(rx, ry, rw, rh, cx, cy, cr) {
   const nx = Math.max(rx, Math.min(cx, rx + rw));
   const ny = Math.max(ry, Math.min(cy, ry + rh));
-  const dx = cx - nx;
-  const dy = cy - ny;
+  const dx = cx - nx, dy = cy - ny;
   return (dx * dx + dy * dy) < (cr * cr);
+}
+
+function rectOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
 function spawnBurst(x, y, color, count) {
@@ -143,6 +129,7 @@ function triggerDeath(msg, bx, by, color, soundName) {
   if (s.deathDelay > 0) return;
   s.hitstop = s.reducedMotion ? 0 : 4;
   s.deathDelay = 20;
+  s.glitchTimer = 0;
   s.deathBanner = s.levelFails >= L.MAX_FAILS
     ? (s.levelIdx > 0 ? `${msg} (6th fail -> Level ${s.levelIdx}!)` : `${msg} (6th fail -> Restarting Level 1!)`)
     : `${msg} (Fail ${s.levelFails + 1}/${L.MAX_FAILS})`;
@@ -181,6 +168,7 @@ function loadStage(idx, died, openedNew, restored) {
   s.doorToast = demotedMsg ? 150 : 0; s.doorToastText = demotedMsg;
   s.screenShake = 0; s.ruleForbidDir = null; s.ruleGrace = 0;
   s.wrongMoveFrames = 0; s.portalCd = 0;
+  s.controlInverted = false; s.onIce = false; s.jetFuel = 100; s.glitchTimer = 0;
   s.squashX = 1; s.squashY = 1;
   s.airRings.length = 0; s.particles.length = 0;
 
@@ -198,6 +186,12 @@ function loadStage(idx, died, openedNew, restored) {
     s.player.x = s.stage.spawn.x; s.player.y = s.stage.spawn.y;
   }
 
+  if (s.stage.cloneSpawn) {
+    s.clone = { x: s.stage.cloneSpawn.x, y: s.stage.cloneSpawn.y, vx: 0, vy: 0, w: L.BASE_W, h: L.BASE_H, grounded: false, jumpsLeft: 2 };
+  } else {
+    s.clone = null;
+  }
+
   s.player.vx = 0; s.player.vy = 0; s.player.grounded = false;
   s.coyote = 6; s.jumpBuf = 0; s.jumpsLeft = 2; s.exitCd = 18;
   s.warningTimer = 0;
@@ -206,6 +200,14 @@ function loadStage(idx, died, openedNew, restored) {
 
   notifySync(true);
   saveState();
+}
+
+function checkActorStaticSpikes(actor, staticSpikes) {
+  const hb = { x: actor.x + 3, y: actor.y + 3, w: Math.max(4, actor.w - 6), h: Math.max(4, actor.h - 6) };
+  for (const sp of staticSpikes) {
+    if (rectOverlap(hb, { x: sp.x + 3, y: sp.y + 2, w: sp.w - 6, h: sp.h - 4 })) return true;
+  }
+  return false;
 }
 
 function stepTick() {
@@ -232,6 +234,7 @@ function stepTick() {
   if (s.exitCd > 0) s.exitCd--;
   if (s.portalCd > 0) s.portalCd--;
   if (s.ruleGrace > 0) s.ruleGrace--;
+  if (s.glitchTimer > 0) s.glitchTimer--;
 
   s.squashX += (1 - s.squashX) * 0.22;
   s.squashY += (1 - s.squashY) * 0.22;
@@ -239,6 +242,7 @@ function stepTick() {
   const st = s.stage;
   const pl = s.player;
 
+  // 1. Platforms (including Delayed Collapse + Split Gaps)
   for (const p of st.plats) {
     p.dx = 0;
     if (p.disappear) {
@@ -254,17 +258,19 @@ function stepTick() {
     if (!p.breakable && !p.fakeFloor) continue;
     if (p.state === "cracking") {
       p.timer--;
+      if (p.splitDx) { p.x += p.splitDx * 0.45; p.dx = p.splitDx * 0.45; }
       if (p.timer <= 0) {
         p.state = "broken";
-        p.fallVy = s.gravDir === 1 ? 1.8 : -1.8;
+        p.fallVy = s.gravDir === 1 ? 2.1 : -2.1;
         p.respawnTimer = p.respawnDelay;
         sfx.play("crumble");
       }
     } else if (p.state === "broken") {
+      if (p.splitDx) p.x += p.splitDx;
       p.fallVy = Math.max(-11, Math.min(11, p.fallVy + 0.5 * s.gravDir));
       p.y += p.fallVy;
       p.respawnTimer--;
-      if (p.respawnTimer <= 0) { p.state = "solid"; p.y = p.origY; p.fallVy = 0; }
+      if (p.respawnTimer <= 0) { p.state = "solid"; p.x = p.origX; p.y = p.origY; p.fallVy = 0; }
     }
   }
 
@@ -272,10 +278,33 @@ function stepTick() {
     pl.x += s.standingPlat.dx;
   }
 
-  pl.vx = (s.keys.left ? -MOVE_SPEED : 0) + (s.keys.right ? MOVE_SPEED : 0);
+  // 2. Horizontal movement (Normal, Slippery Ice, Auto-Runner, or Level 24/30 Flip)
+  const dirL = s.controlInverted ? s.keys.right : s.keys.left;
+  const dirR = s.controlInverted ? s.keys.left : s.keys.right;
+  if (st.autoRunner) {
+    pl.vx = s.onIce ? 4.3 : 3.85;
+  } else if (s.onIce) {
+    const targetVx = (dirL ? -MOVE_SPEED * 1.12 : 0) + (dirR ? MOVE_SPEED * 1.12 : 0);
+    pl.vx += (targetVx - pl.vx) * 0.085;
+  } else {
+    pl.vx = (dirL ? -MOVE_SPEED : 0) + (dirR ? MOVE_SPEED : 0);
+  }
   if (pl.vx < -0.2) s.facing = -1;
   else if (pl.vx > 0.2) s.facing = 1;
   pl.x += pl.vx;
+
+  // Side collision against solid wall blocks (Level 21 pillar, Level 23 wall, Level 25 tunnel, Level 29 hurdle)
+  for (const p of st.plats) {
+    if (!p.solidBlock || p.state === "broken" || p.gone) continue;
+    if (pl.y + pl.h > p.y + 6 && pl.y < p.y + p.h - 4) {
+      if (pl.vx > 0 && pl.x + pl.w > p.x && pl.x < p.x) {
+        pl.x = p.x - pl.w;
+        if (st.autoRunner) { triggerDeath("HIT WALL!", pl.x + pl.w, pl.y + pl.h / 2, "#fb7185"); return; }
+      } else if (pl.vx < 0 && pl.x < p.x + p.w && pl.x + pl.w > p.x + p.w) {
+        pl.x = p.x + p.w;
+      }
+    }
+  }
 
   if (st.hasWrap) {
     if (pl.x + pl.w / 2 < 0) { pl.x = L.W - pl.w / 2; s.doorToastText = "WRAPPED!"; s.doorToast = 34; }
@@ -284,6 +313,7 @@ function stepTick() {
     pl.x = Math.max(0, Math.min(L.W - pl.w, pl.x));
   }
 
+  // 3. Pushable crates
   for (const pb of st.pushBlocks) {
     if (pb.respawnTimer > 0) {
       pb.respawnTimer--;
@@ -301,13 +331,8 @@ function stepTick() {
     }
     if (pb.y > L.H + 12) { pb.respawnTimer = 45; continue; }
     if (pl.y + pl.h > pb.y + 6 && pl.y < pb.y + pb.h - 4) {
-      if (pl.vx > 0 && pl.x + pl.w > pb.x && pl.x < pb.x) {
-        pb.x = Math.min(560 - pb.w, pb.x + (pl.x + pl.w - pb.x));
-        pl.x = pb.x - pl.w;
-      } else if (pl.vx < 0 && pl.x < pb.x + pb.w && pl.x + pl.w > pb.x + pb.w) {
-        pb.x = Math.max(12, pb.x - (pb.x + pb.w - pl.x));
-        pl.x = pb.x + pb.w;
-      }
+      if (pl.vx > 0 && pl.x + pl.w > pb.x && pl.x < pb.x) { pb.x = Math.min(560 - pb.w, pb.x + (pl.x + pl.w - pb.x)); pl.x = pb.x - pl.w; }
+      else if (pl.vx < 0 && pl.x < pb.x + pb.w && pl.x + pl.w > pb.x + pb.w) { pb.x = Math.max(12, pb.x - (pb.x + pb.w - pl.x)); pl.x = pb.x + pb.w; }
     }
   }
 
@@ -316,31 +341,45 @@ function stepTick() {
 
   if (s.ruleForbidDir && s.ruleGrace === 0) {
     const bad = (s.ruleForbidDir === "LEFT" && pl.vx < -0.5) || (s.ruleForbidDir === "RIGHT" && pl.vx > 0.5);
-    if (bad) {
-      s.wrongMoveFrames++;
-      if (s.wrongMoveFrames >= 4) { triggerDeath("COMBUSTED! NO BACKTRACK!", px, py, "#f97316", "boom"); return; }
-    } else { s.wrongMoveFrames = 0; }
+    if (bad) { s.wrongMoveFrames++; if (s.wrongMoveFrames >= 4) { triggerDeath("COMBUSTED! NO BACKTRACK!", px, py, "#f97316", "boom"); return; } }
+    else s.wrongMoveFrames = 0;
   }
 
   if (s.currentSide === "LEFT" && px > L.W * 0.52) { s.currentSide = "RIGHT"; s.warningTimer = 155; }
   else if (s.currentSide === "RIGHT" && px < L.W * 0.48) { s.currentSide = "LEFT"; s.warningTimer = 155; }
 
+  // 4. Jump / Double Jump / Jetpack Fuel & Drift
+  let didJump = false;
   if (pl.grounded) { s.coyote = 6; s.jumpsLeft = 2; }
   else if (s.coyote > 0) s.coyote--;
 
-  if (s.jumpBuf > 0) {
+  if (st.jetpack) {
+    if (pl.grounded) s.jetFuel = Math.min(100, s.jetFuel + 4.2);
+    if (s.jumpBuf > 0 && s.coyote > 0) {
+      pl.vy = -5.2; pl.grounded = false; s.standingPlat = null; s.coyote = 0; s.jumpBuf = 0;
+      sfx.play("jump");
+    } else if (s.jumpBuf > 0) {
+      s.jumpBuf--;
+    }
+    if (s.jumpHeld && s.jetFuel > 0) {
+      pl.vy = Math.max(-5.2, pl.vy - 1.04);
+      pl.grounded = false; s.standingPlat = null;
+      s.jetFuel = Math.max(0, s.jetFuel - 1.15);
+      if (s.animTick % 4 === 0) spawnBurst(pl.x, pl.y + pl.h - 2, "#facc15", 2);
+    }
+  } else if (s.jumpBuf > 0) {
     s.jumpBuf--;
     const sc = s.playerScale < 1 ? 1.04 : (s.playerScale > 1 ? 0.98 : 1);
     if (s.coyote > 0) {
       pl.vy = SINGLE_JUMP * s.gravDir * sc;
       pl.grounded = false; s.standingPlat = null;
-      s.coyote = 0; s.jumpsLeft = 1; s.jumpBuf = 0;
+      s.coyote = 0; s.jumpsLeft = 1; s.jumpBuf = 0; didJump = true;
       s.squashX = 0.82; s.squashY = 1.22;
       spawnBurst(px, s.gravDir === 1 ? pl.y + pl.h : pl.y, "#cbd5e1", 5);
       sfx.play("jump");
     } else if (s.jumpsLeft > 0) {
       pl.vy = DOUBLE_JUMP * s.gravDir * sc;
-      s.standingPlat = null; s.jumpsLeft--; s.jumpBuf = 0;
+      s.standingPlat = null; s.jumpsLeft--; s.jumpBuf = 0; didJump = true;
       s.squashX = 0.8; s.squashY = 1.25;
       s.airRings.push({ x: px, y: s.gravDir === 1 ? pl.y + pl.h : pl.y, r: 4, life: 16 });
       sfx.play("djump");
@@ -352,18 +391,19 @@ function stepTick() {
     if (s.airRings[i].life <= 0) s.airRings.splice(i, 1);
   }
 
+  // 5. Gravity & Platform Collisions (including underside solid block bonk for low tunnels!)
   const wasGrounded = pl.grounded;
   const prevTop = pl.y, prevBottom = pl.y + pl.h;
   pl.vy = s.gravDir === 1 ? Math.min(13, pl.vy + GRAVITY) : Math.max(-13, pl.vy - GRAVITY);
   pl.y += pl.vy;
-  if (s.gravDir === 1 && pl.y < 4) { pl.y = 4; if (pl.vy < 0) pl.vy = 0; }
-  pl.grounded = false; s.standingPlat = null;
+  if (s.gravDir === 1 && pl.y < CEIL_Y) { pl.y = CEIL_Y; if (pl.vy < 0) pl.vy = 0; }
+  pl.grounded = false; s.standingPlat = null; s.onIce = false;
 
   if (s.gravDir === 1 && pl.vy >= 0) {
     for (const p of st.plats) {
       if (p.state === "broken" || p.gone) continue;
       if (pl.x + pl.w > p.x + 2 && pl.x < p.x + p.w - 2 && prevBottom <= p.y + 11 && pl.y + pl.h >= p.y) {
-        pl.y = p.y - pl.h; pl.vy = 0; pl.grounded = true; s.standingPlat = p; s.jumpsLeft = 2;
+        pl.y = p.y - pl.h; pl.vy = 0; pl.grounded = true; s.standingPlat = p; s.onIce = !!p.icy; s.jumpsLeft = 2;
         if ((p.breakable || p.fakeFloor) && p.state === "solid") { p.state = "cracking"; p.timer = p.breakDelay; }
         break;
       }
@@ -380,16 +420,26 @@ function stepTick() {
     for (const p of st.plats) {
       if (p.state === "broken" || p.gone) continue;
       if (pl.x + pl.w > p.x + 2 && pl.x < p.x + p.w - 2 && prevTop >= p.y + p.h - 11 && pl.y <= p.y + p.h) {
-        pl.y = p.y + p.h; pl.vy = 0; pl.grounded = true; s.standingPlat = p; s.jumpsLeft = 2;
+        pl.y = p.y + p.h; pl.vy = 0; pl.grounded = true; s.standingPlat = p; s.onIce = !!p.icy; s.jumpsLeft = 2;
         if ((p.breakable || p.fakeFloor) && p.state === "solid") { p.state = "cracking"; p.timer = p.breakDelay; }
         break;
       }
     }
   }
 
+  // Head bonk under solid blocks (e.g., Level 25 low tunnel)
+  if (s.gravDir === 1 && pl.vy < 0) {
+    for (const p of st.plats) {
+      if (!p.solidBlock || p.state === "broken" || p.gone) continue;
+      if (pl.x + pl.w > p.x + 2 && pl.x < p.x + p.w - 2 && prevTop >= p.y + p.h - 10 && pl.y < p.y + p.h) {
+        pl.y = p.y + p.h; pl.vy = 0;
+      }
+    }
+  }
+
   if (!wasGrounded && pl.grounded) {
     s.squashX = 1.24; s.squashY = 0.78;
-    spawnBurst(px, s.gravDir === 1 ? pl.y + pl.h : pl.y, "#94a3b8", 4);
+    spawnBurst(px, s.gravDir === 1 ? pl.y + pl.h : pl.y, s.onIce ? "#bae6fd" : "#94a3b8", 4);
     sfx.play("land");
   }
 
@@ -406,17 +456,88 @@ function stepTick() {
     return;
   }
 
-  for (const b of st.buttons) {
-    if (!b.pressed && pl.x + pl.w > b.x - 4 && pl.x < b.x + b.w + 4 && pl.y + pl.h > b.y - 6 && pl.y < b.y + b.h + 4) {
-      b.pressed = true;
-      spawnBurst(b.x + b.w / 2, b.y, "#4ade80", 12);
-      const done = st.buttons.filter((x) => x.pressed).length;
-      s.doorToastText = done === st.buttons.length ? "DOOR UNLOCKED!" : `BUTTON ${done}/${st.buttons.length}!`;
-      s.doorToast = 80;
-      sfx.play("button");
+  // 6. Synced Clone Actor (Level 26)
+  if (s.clone) {
+    const c = s.clone;
+    c.vx = pl.vx;
+    c.x = Math.max(0, Math.min(L.W - c.w, c.x + c.vx));
+    if (didJump && (c.grounded || c.jumpsLeft > 0)) {
+      c.vy = (c.grounded ? SINGLE_JUMP : DOUBLE_JUMP) * s.gravDir;
+      c.grounded = false;
+      c.jumpsLeft = Math.max(0, c.jumpsLeft - 1);
+    }
+    const cPrevB = c.y + c.h;
+    c.vy = Math.min(13, c.vy + GRAVITY);
+    c.y += c.vy;
+    c.grounded = false;
+    if (c.vy >= 0) {
+      for (const p of st.plats) {
+        if (p.state === "broken" || p.gone) continue;
+        if (c.x + c.w > p.x + 2 && c.x < p.x + p.w - 2 && cPrevB <= p.y + 11 && c.y + c.h >= p.y) {
+          c.y = p.y - c.h; c.vy = 0; c.grounded = true; c.jumpsLeft = 2; break;
+        }
+      }
+    }
+    if (c.y > L.H + 8) { triggerDeath("CLONE FELL!", c.x + c.w / 2, L.H - 20, "#38bdf8"); return; }
+  }
+
+  // 7. Over-Charged Springs
+  for (const sp of st.springs) {
+    if (sp.bounceAnim > 0) sp.bounceAnim--;
+    if (pl.vy >= -1 && rectOverlap(pl, { x: sp.x - 2, y: sp.y - 4, w: sp.w + 4, h: sp.h + 4 })) {
+      pl.vy = sp.power * s.gravDir;
+      pl.grounded = false; s.standingPlat = null; s.jumpsLeft = 1;
+      sp.bounceAnim = 14; s.squashX = 0.72; s.squashY = 1.38;
+      spawnBurst(sp.x + sp.w / 2, sp.y, "#4ade80", 10);
+      sfx.play("bounce");
     }
   }
 
+  // 8. Ceiling Crushers
+  const pHb = { x: pl.x + 3, y: pl.y + 3, w: Math.max(4, pl.w - 6), h: Math.max(4, pl.h - 6) };
+  for (const c of st.crushers) {
+    if (c.state === "idle") {
+      if (px >= c.x - 16 && px <= c.x + c.w + 16 && py >= c.y) { c.state = "warn"; c.timer = 11; }
+    } else if (c.state === "warn") {
+      c.timer--;
+      if (c.timer <= 0) c.state = "slam";
+    } else if (c.state === "slam") {
+      c.y += 14;
+      if (c.y + c.h >= c.maxY) {
+        c.y = c.maxY - c.h; c.state = "rest"; c.timer = 26;
+        s.screenShake = 8; sfx.play("boom");
+      }
+    } else if (c.state === "rest") {
+      c.timer--;
+      if (c.timer <= 0) c.state = "rise";
+    } else if (c.state === "rise") {
+      c.y -= 3.2;
+      if (c.y <= c.origY) { c.y = c.origY; c.state = "idle"; }
+    }
+    if (rectOverlap(pHb, { x: c.x + 2, y: c.y + 2, w: c.w - 4, h: c.h + 4 })) {
+      triggerDeath("CRUSHED!", px, py, "#facc15", "boom"); return;
+    }
+  }
+
+  // 9. Static Ceiling/Obstacle Spikes
+  if (checkActorStaticSpikes(pl, st.staticSpikes)) { triggerDeath("SPIKED!", px, py, "#f43f5e"); return; }
+
+  // 10. Buttons & Trigger Zones (Flip, Size, Gravity, Rule, Glitch)
+  for (const b of st.buttons) {
+    if (!b.pressed && pl.x + pl.w > b.x - 4 && pl.x < b.x + b.w + 4 && pl.y + pl.h > b.y - 6 && pl.y < b.y + b.h + 4) {
+      b.pressed = true; spawnBurst(b.x + b.w / 2, b.y, "#4ade80", 12);
+      const done = st.buttons.filter((x) => x.pressed).length;
+      s.doorToastText = done === st.buttons.length ? "DOOR UNLOCKED!" : `BUTTON ${done}/${st.buttons.length}!`;
+      s.doorToast = 80; sfx.play("button");
+    }
+  }
+  for (const z of st.flipZones) {
+    if (!z.fired && px >= z.x && px <= z.x + z.w && py >= z.y && py <= z.y + z.h) {
+      z.fired = true; s.controlInverted = !s.controlInverted; s.screenShake = 14;
+      s.doorToastText = s.controlInverted ? "CONTROLS FLIPPED (<->)!" : "CONTROLS NORMAL!";
+      s.doorToast = 80; sfx.play("flip");
+    }
+  }
   for (const z of st.sizeZones) {
     if (!z.fired && px >= z.x && px <= z.x + z.w && py >= z.y && py <= z.y + z.h) {
       z.fired = true; applyScale(z.targetScale); spawnBurst(px, py, "#38bdf8", 10);
@@ -439,24 +560,40 @@ function stepTick() {
       sfx.play("flip");
     }
   }
+  for (const z of st.glitchZones) {
+    if (!z.fired && px >= z.x && px <= z.x + z.w && py >= z.y && py <= z.y + z.h) {
+      z.fired = true; s.glitchTimer = 78; sfx.play("flip");
+    }
+  }
 
+  // 11. Proximity Spikes (checked for both Player and Clone, supports floor UP & wall LEFT)
+  const actors = s.clone ? [pl, s.clone] : [pl];
   for (const sp of st.hiddenSpikes) {
-    if (Math.abs(px - (sp.x + sp.w / 2)) < sp.trigDist && Math.abs(py - sp.y) < 110) sp.active = true;
+    for (const ac of actors) {
+      const ax = ac.x + ac.w / 2, ay = ac.y + ac.h / 2;
+      if (Math.abs(ax - (sp.dir === "LEFT" ? sp.x : sp.x + sp.w / 2)) < sp.trigDist && Math.abs(ay - sp.y) < 110) {
+        sp.active = true;
+      }
+    }
     if (sp.active && sp.rise < 1) sp.rise = Math.min(1, sp.rise + 0.24);
     if (sp.rise > 0.45) {
-      const sh = sp.h * sp.rise, topY = sp.y - sh;
-      if (pl.x + pl.w > sp.x + 5 && pl.x < sp.x + sp.w - 5 && pl.y + pl.h > topY + 4 && pl.y < sp.y) {
-        triggerDeath("HIDDEN SPIKES!", px, py, "#ef4444"); return;
+      const box = sp.dir === "LEFT"
+        ? { x: sp.x - sp.w * sp.rise + 3, y: sp.y + 4, w: sp.w * sp.rise - 3, h: sp.h - 8 }
+        : { x: sp.x + 5, y: sp.y - sp.h * sp.rise + 4, w: sp.w - 10, h: sp.h * sp.rise - 4 };
+      for (const ac of actors) {
+        if (rectOverlap(ac, box)) {
+          triggerDeath(ac === s.clone ? "CLONE SPIKED!" : "PROXIMITY SPIKES!", ac.x + ac.w / 2, ac.y + ac.h / 2, "#ef4444");
+          return;
+        }
       }
     }
   }
 
+  // 12. Coin Bombs, Spike Balls, Portals, Fake Doors, Saws, Accelerating Saws
   const hx = pl.x + 2, hy = pl.y + 2, hw = Math.max(4, pl.w - 4), hh = Math.max(4, pl.h - 4);
   for (const b of st.coinBombs) {
     if (b.state === "coin") {
-      if (Math.hypot(px - b.x, py - b.y) < 46) {
-        b.state = "armed"; b.timer = Math.hypot(px - b.x, py - b.y) < 22 ? Math.min(12, b.fuse) : b.fuse;
-      }
+      if (Math.hypot(px - b.x, py - b.y) < 46) { b.state = "armed"; b.timer = Math.hypot(px - b.x, py - b.y) < 22 ? Math.min(12, b.fuse) : b.fuse; }
     } else if (b.state === "armed") {
       b.timer--;
       if (b.timer <= 0) {
@@ -470,14 +607,12 @@ function stepTick() {
       if (b.reform <= 0) b.state = "coin";
     }
   }
-
   for (const sb of st.spikeBalls) {
     sb.angle = Math.sin(s.animTick * sb.spd) * sb.amp;
     sb.x = sb.anchorX + Math.sin(sb.angle) * sb.len;
     sb.y = sb.anchorY + Math.cos(sb.angle) * sb.len;
     if (rectCircleHit(hx, hy, hw, hh, sb.x, sb.y, sb.r)) { triggerDeath("SPIKE BALL!", px, py, "#fb7185"); return; }
   }
-
   for (const pt of st.portals) {
     pt.angle += 0.08;
     if (!pt.shiftDone && Math.hypot(px - pt.entryX, py - pt.entryY) < 74) {
@@ -486,11 +621,9 @@ function stepTick() {
     }
     if (s.portalCd === 0 && rectCircleHit(pl.x, pl.y, pl.w, pl.h, pt.entryX, pt.entryY, pt.r)) {
       s.portalCd = 36; pl.x = pt.exitX - pl.w / 2; pl.y = pt.exitY - pl.h / 2;
-      pl.vy = 0; s.jumpsLeft = 2; spawnBurst(pt.exitX, pt.exitY, "#38bdf8", 12);
-      sfx.play("portal");
+      pl.vy = 0; s.jumpsLeft = 2; spawnBurst(pt.exitX, pt.exitY, "#38bdf8", 12); sfx.play("portal");
     }
   }
-
   for (const fd of st.fakeDoors) {
     if (Math.abs(px - (fd.x + fd.w / 2)) < fd.w / 2 + pl.w / 2 && Math.abs(py - (fd.y + fd.h / 2)) < fd.h / 2 + pl.h / 2) {
       if (!fd.popped) {
@@ -501,27 +634,45 @@ function stepTick() {
       }
     }
   }
-
   for (const h of st.haz) {
     h.a += 0.28;
-    if (h.kind === "V") {
-      h.y += h.vy;
-      if (h.y <= h.minY) { h.y = h.minY; h.vy = Math.abs(h.vy); }
-      if (h.y >= h.maxY) { h.y = h.maxY; h.vy = -Math.abs(h.vy); }
-    } else {
-      h.x += h.vx;
-      if (h.x <= h.minX) { h.x = h.minX; h.vx = Math.abs(h.vx); }
-      if (h.x >= h.maxX) { h.x = h.maxX; h.vx = -Math.abs(h.vx); }
-    }
+    if (h.kind === "V") { h.y += h.vy; if (h.y <= h.minY) { h.y = h.minY; h.vy = Math.abs(h.vy); } if (h.y >= h.maxY) { h.y = h.maxY; h.vy = -Math.abs(h.vy); } }
+    else { h.x += h.vx; if (h.x <= h.minX) { h.x = h.minX; h.vx = Math.abs(h.vx); } if (h.x >= h.maxX) { h.x = h.maxX; h.vx = -Math.abs(h.vx); } }
     if (rectCircleHit(hx, hy, hw, hh, h.x, h.y, h.r)) { triggerDeath("SLICED!", px, py, "#f43f5e"); return; }
   }
+  for (const aw of st.accelSaws) {
+    if (aw.respawnTimer > 0) {
+      aw.respawnTimer--;
+      if (aw.respawnTimer === 0) { aw.x = aw.origX; aw.vx = 0; aw.state = "idle"; }
+      continue;
+    }
+    if (aw.state === "idle") {
+      aw.a += 0.09;
+      if (Math.abs(px - aw.x) < 76 && (pl.vy < -1.2 || py < aw.y - 22 || Math.abs(px - aw.x) < 34)) {
+        aw.state = "active"; aw.dir = px < aw.x ? -1 : 1; aw.vx = 2.4;
+        sfx.play("bounce");
+      }
+    } else {
+      aw.a += 0.44;
+      aw.vx = Math.min(aw.maxVx, aw.vx + aw.accel);
+      aw.x += aw.vx * aw.dir;
+      if (aw.x < -30 || aw.x > L.W + 30) aw.respawnTimer = 85;
+    }
+    if (rectCircleHit(hx, hy, hw, hh, aw.x, aw.y, aw.r)) { triggerDeath("AMBUSH SAW!", px, py, "#ef4444"); return; }
+  }
 
+  // 13. Running & Standard Exit Door
   const d = st.door;
   if (d.cd > 0) d.cd--;
-  if (d.stops.length > d.stopIdx && d.cd === 0 && Math.abs(px - (d.x + d.w / 2)) < 68 && Math.abs(py - (d.y + d.h / 2)) < 62) {
-    d.targetX = d.stops[d.stopIdx].x; d.targetY = d.stops[d.stopIdx].y;
-    d.stopIdx++; d.cd = 42; s.doorToastText = "SIKE! Door moved!"; s.doorToast = 65;
-    sfx.play("bounce");
+  if (d.stops.length > d.stopIdx && d.cd === 0) {
+    const nextStop = d.stops[d.stopIdx];
+    const autoTrigger = d.stopIdx > 0 && d.stops[d.stopIdx - 1].autoNext;
+    if (autoTrigger || (Math.abs(px - (d.x + d.w / 2)) < 68 && Math.abs(py - (d.y + d.h / 2)) < 66)) {
+      d.targetX = nextStop.x; d.targetY = nextStop.y;
+      d.stopIdx++; d.cd = nextStop.autoNext ? 16 : 36;
+      s.doorToastText = nextStop.autoNext ? "WAIT—DOOR DROPPED!" : "SIKE! Door ran!";
+      s.doorToast = 65; sfx.play("bounce");
+    }
   }
   d.x += (d.targetX - d.x) * 0.34;
   d.y += (d.targetY - d.y) * 0.34;
@@ -561,58 +712,38 @@ function stepTick() {
 }
 
 function openMap(mode, selectedIdx) {
-  clearKeys();
-  s.paused = false;
-  s.mapOpen = true;
-  s.mapMode = mode;
+  clearKeys(); s.paused = false; s.mapOpen = true; s.mapMode = mode;
   s.mapSelectedIdx = Math.max(0, Math.min(L.TOTAL_LEVELS - 1, selectedIdx));
-  notifySync(true);
-  saveState();
+  notifySync(true); saveState();
 }
 
 function proceedFromMap() {
   const mode = s.mapMode;
   s.mapOpen = false;
   lastFrame = performance.now();
-  if (mode === "victory") {
-    s.won = true;
-    s.saveOpen = true;
-    notifySync(true);
-    saveState();
-  } else if (mode === "clear") {
-    loadStage(s.pendingNextIdx, false, true, null);
-  } else {
-    notifySync(true);
-    saveState();
-  }
+  if (mode === "victory") { s.won = true; s.saveOpen = true; notifySync(true); saveState(); }
+  else if (mode === "clear") loadStage(s.pendingNextIdx, false, true, null);
+  else { notifySync(true); saveState(); }
 }
 
 function startOrContinue(username) {
   sfx.unlock();
   const clean = String(username || "Player").replace(/[\u0000-\u001F<>]/g, "").trim().slice(0, 16) || "Player";
-  s.activeUsername = clean;
-  s.started = true;
-  s.paused = false;
+  s.activeUsername = clean; s.started = true; s.paused = false;
   lastFrame = performance.now();
   if (!s.stage) loadStage(s.levelIdx, false, false, null);
-  notifySync(true);
-  saveState();
+  notifySync(true); saveState();
 }
 
 function goHome() {
-  clearKeys();
-  s.mapOpen = false; s.paused = false; s.saveOpen = false; s.started = false;
-  notifySync(true);
-  saveState();
+  clearKeys(); s.mapOpen = false; s.paused = false; s.saveOpen = false; s.started = false;
+  notifySync(true); saveState();
 }
 
 function newRun(skipConfirm) {
   const hasProgress = s.maxUnlocked > 0 || s.score > 0 || s.deathsCount > 0;
-  if (!skipConfirm && hasProgress && !window.confirm("Start a brand-new run from Level 1? Your leaderboard stays saved.")) {
-    return false;
-  }
-  sfx.unlock();
-  clearKeys();
+  if (!skipConfirm && hasProgress && !window.confirm("Start a brand-new run from Level 1? Your leaderboard stays saved.")) return false;
+  sfx.unlock(); clearKeys();
   s.mapOpen = false; s.paused = false; s.won = false; s.saveOpen = false;
   s.levelIdx = 0; s.maxUnlocked = 0; s.score = 0; s.deathsCount = 0; s.levelFails = 0;
   s.clearedSet = Object.create(null); s.clearedLvlNum = 0;
@@ -622,36 +753,24 @@ function newRun(skipConfirm) {
 }
 
 function restartLevel() {
-  clearKeys();
-  s.mapOpen = false; s.paused = false; s.won = false; s.saveOpen = false; s.openFaceTimer = 0;
+  clearKeys(); s.mapOpen = false; s.paused = false; s.won = false; s.saveOpen = false; s.openFaceTimer = 0;
   loadStage(s.levelIdx, false, false, null);
 }
 
 function togglePause() {
   if (!s.started || s.won || s.mapOpen) return;
-  s.paused = !s.paused;
-  clearKeys();
-  lastFrame = performance.now();
-  notifySync(true);
-  saveState();
+  s.paused = !s.paused; clearKeys(); lastFrame = performance.now();
+  notifySync(true); saveState();
 }
 
-function closeSaveModal() {
-  s.saveOpen = false;
-  notifySync(true);
-  saveState();
-}
+function closeSaveModal() { s.saveOpen = false; notifySync(true); saveState(); }
 
 function loop(now) {
   const rawDt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
   lastFrame = now;
   acc += rawDt;
   let steps = 0;
-  while (acc >= STEP && steps < 5) {
-    stepTick();
-    acc -= STEP;
-    steps++;
-  }
+  while (acc >= STEP && steps < 5) { stepTick(); acc -= STEP; steps++; }
   if (ctx && s.stage) render.drawGame(ctx, s);
   requestAnimationFrame(loop);
 }
@@ -664,39 +783,26 @@ function init(callbacks) {
 
   const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const loaded = storage.loadState();
-  if (loaded.tampered && uiCallbacks.onToast) {
-    uiCallbacks.onToast("Modified save data was detected and reset.");
-  }
+  if (loaded.tampered && uiCallbacks.onToast) uiCallbacks.onToast("Modified save data was detected and reset.");
 
   if (loaded.state) {
     const saved = loaded.state;
-    s.maxUnlocked = saved.maxUnlocked;
-    s.levelIdx = saved.levelIdx;
-    s.score = saved.score;
-    s.deathsCount = saved.deathsCount;
-    s.levelFails = saved.levelFails;
-    s.won = saved.won;
-    s.saveOpen = saved.saveOpen;
-    s.started = saved.started;
+    s.maxUnlocked = saved.maxUnlocked; s.levelIdx = saved.levelIdx;
+    s.score = saved.score; s.deathsCount = saved.deathsCount; s.levelFails = saved.levelFails;
+    s.won = saved.won; s.saveOpen = saved.saveOpen; s.started = saved.started;
     s.activeUsername = saved.activeUsername;
     s.clearedSet = Object.create(null);
     for (const idx of saved.clearedList) s.clearedSet[idx] = true;
-    s.clearedLvlNum = saved.clearedLvlNum;
-    s.pendingNextIdx = saved.pendingNextIdx;
-    s.theaterOn = saved.theaterOn;
-    s.reducedMotion = saved.reducedMotion;
-    sfx.setSfx(saved.sfxOn);
-    sfx.setMusic(saved.musicOn);
-    sfx.setVibrate(!s.reducedMotion);
+    s.clearedLvlNum = saved.clearedLvlNum; s.pendingNextIdx = saved.pendingNextIdx;
+    s.theaterOn = saved.theaterOn; s.reducedMotion = saved.reducedMotion;
+    sfx.setSfx(saved.sfxOn); sfx.setMusic(saved.musicOn); sfx.setVibrate(!s.reducedMotion);
 
     loadStage(s.levelIdx, false, false, {
-      x: saved.playerX, y: saved.playerY,
-      gravDir: saved.gravDir, playerScale: saved.playerScale
+      x: saved.playerX, y: saved.playerY, gravDir: saved.gravDir, playerScale: saved.playerScale
     });
     if (saved.mapOpen) openMap(saved.mapMode, saved.mapSelectedIdx);
   } else {
-    s.reducedMotion = prefersReduced;
-    sfx.setVibrate(!s.reducedMotion);
+    s.reducedMotion = prefersReduced; sfx.setVibrate(!s.reducedMotion);
     loadStage(0, false, false, null);
   }
 
@@ -715,6 +821,7 @@ export const engine = Object.freeze({
   openMap, proceedFromMap,
   setMapSelected(i) { s.mapSelectedIdx = Math.max(0, Math.min(L.TOTAL_LEVELS - 1, i)); notifySync(true); saveState(); },
   setKey(dir, val) { if (dir === "left" || dir === "right") s.keys[dir] = !!val; },
+  setJumpHeld(val) { s.jumpHeld = !!val; },
   requestJump() { sfx.unlock(); s.jumpBuf = 8; },
   toggleTheater() { s.theaterOn = !s.theaterOn; notifySync(true); saveState(); },
   toggleMotion() { s.reducedMotion = !s.reducedMotion; sfx.setVibrate(!s.reducedMotion); notifySync(true); saveState(); },
