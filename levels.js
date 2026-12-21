@@ -291,7 +291,7 @@ function buildStage(idx) {
     // 14. Auto-Runner Segment + Over-Charged Springs + Ice + Vanishing Rhythm
     autoRunner = true;
     startPlat = makeChunk(0, FLOOR_Y, 152, 46, { isGround: true });
-    const p2 = makeChunk(220, FLOOR_Y, 148, 46, { isGround: true, icy: true, fakeFloor: true, breakDelay: 22, respawnDelay: 120 });
+    const p2 = makeChunk(220, FLOOR_Y, 148, 46, { isGround: true, icy: true, fakeFloor: true, breakDelay: 34, respawnDelay: 120 });
     const hurdle = makeChunk(402, FLOOR_Y - 88, 30, 134, { isGround: true, solidBlock: true });
     const p3 = makeChunk(458, FLOOR_Y - 46, 124, 24, { breakable: true, stairDir: "H", breakDelay: 16, respawnDelay: 125 });
     exitPlat = makeChunk(642, FLOOR_Y - 46, 158, 92, { isGround: true });

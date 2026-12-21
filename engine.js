@@ -1,7 +1,7 @@
-import { sfx } from "./sfx.js?v=1797879279";
-import { storage } from "./storage.js?v=1797879279";
-import { levels as L } from "./levels.js?v=1797879279";
-import { render } from "./render.js?v=1797879279";
+import { sfx } from "./sfx.js?v=1797880102";
+import { storage } from "./storage.js?v=1797880102";
+import { levels as L } from "./levels.js?v=1797880102";
+import { render } from "./render.js?v=1797880102";
 
 const STEP = 1 / 60;
 const GRAVITY = 0.56;
@@ -396,7 +396,7 @@ function stepTick() {
   const prevTop = pl.y, prevBottom = pl.y + pl.h;
   pl.vy = s.gravDir === 1 ? Math.min(13, pl.vy + GRAVITY) : Math.max(-13, pl.vy - GRAVITY);
   pl.y += pl.vy;
-  if (s.gravDir === 1 && pl.y < CEIL_Y) { pl.y = CEIL_Y; if (pl.vy < 0) pl.vy = 0; }
+  if (s.gravDir === 1 && pl.y < L.CEIL_Y) { pl.y = L.CEIL_Y; if (pl.vy < 0) pl.vy = 0; }
   pl.grounded = false; s.standingPlat = null; s.onIce = false;
 
   if (s.gravDir === 1 && pl.vy >= 0) {
@@ -468,7 +468,7 @@ function stepTick() {
     }
     const cPrevB = c.y + c.h;
     c.vy = Math.min(13, c.vy + GRAVITY);
-    c.y += c.vy;
+    c.y += c.vy; if (c.y < L.CEIL_Y) { c.y = L.CEIL_Y; if (c.vy < 0) c.vy = 0; }
     c.grounded = false;
     if (c.vy >= 0) {
       for (const p of st.plats) {

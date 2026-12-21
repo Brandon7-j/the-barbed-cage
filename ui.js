@@ -1,8 +1,8 @@
-import { sfx } from "./sfx.js?v=1797879279";
-import { storage } from "./storage.js?v=1797879279";
-import { levels as L } from "./levels.js?v=1797879279";
-import { render } from "./render.js?v=1797879279";
-import { engine } from "./engine.js?v=1797879279";
+import { sfx } from "./sfx.js?v=1797880102";
+import { storage } from "./storage.js?v=1797880102";
+import { levels as L } from "./levels.js?v=1797880102";
+import { render } from "./render.js?v=1797880102";
+import { engine } from "./engine.js?v=1797880102";
 
 const PLAY_URL = "https://brandon7-j.github.io/the-barbed-cage/";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -416,7 +416,7 @@ function bindEvents() {
   };
   bindHold("left", () => engine.setKey("left", true), () => engine.setKey("left", false));
   bindHold("right", () => engine.setKey("right", true), () => engine.setKey("right", false));
-  bindHold("jump", () => { engine.setJumpHeld(true); engine.setJumpHeld(true); engine.requestJump(); }, () => engine.setJumpHeld(false));
+  bindHold("jump", () => { engine.setJumpHeld(true); engine.requestJump(); }, () => engine.setJumpHeld(false));
 
   window.addEventListener("keydown", (e) => {
     const s = engine.getSnapshot();
@@ -440,7 +440,7 @@ function bindEvents() {
     if (!s.started || s.paused) return;
     if (e.code === "ArrowLeft" || e.code === "KeyA") engine.setKey("left", true);
     if (e.code === "ArrowRight" || e.code === "KeyD") engine.setKey("right", true);
-    if ((e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space" || e.code === "ShiftLeft" || e.code === "ShiftRight") && !e.repeat) {
+    const isJumpKey = (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space" || e.code === "ShiftLeft" || e.code === "ShiftRight"); if (isJumpKey) e.preventDefault(); if (isJumpKey && !e.repeat) {
       e.preventDefault();
       engine.setJumpHeld(true); engine.requestJump();
     }

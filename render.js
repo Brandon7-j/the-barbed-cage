@@ -1,4 +1,4 @@
-import { levels as L } from "./levels.js?v=1797879279";
+import { levels as L } from "./levels.js?v=1797880102";
 
 function drawHappyBlinkingFace(ctx, cx, cy, r, tick) {
   const bob = Math.sin(tick * 0.14) * 3;
