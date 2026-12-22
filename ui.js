@@ -1,8 +1,8 @@
-import { sfx } from "./sfx.js?v=1797880102";
-import { storage } from "./storage.js?v=1797880102";
-import { levels as L } from "./levels.js?v=1797880102";
-import { render } from "./render.js?v=1797880102";
-import { engine } from "./engine.js?v=1797880102";
+import { sfx } from "./sfx.js?v=1797935674";
+import { storage } from "./storage.js?v=1797935674";
+import { levels as L } from "./levels.js?v=1797935674";
+import { render } from "./render.js?v=1797935674";
+import { engine } from "./engine.js?v=1797935674";
 
 const PLAY_URL = "https://brandon7-j.github.io/the-barbed-cage/";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -277,14 +277,14 @@ function syncUI() {
   $("lvl").textContent = `Level ${cur}/${L.TOTAL_LEVELS} (${tier.label})`;
   $("points").textContent = `Score: ${s.score}`;
   $("deaths").textContent = `Deaths: ${s.deathsCount}`;
-  $("chipJumps").textContent = `Jumps: ${s.jumpsLeft}/2`;
+  $("chipJumps").textContent = `Jumps: ${s.jumpsLeft}/${s.maxJumps || 2}`;
 
   const fChip = $("chipFails");
   fChip.textContent = `Fails: ${s.levelFails}/${L.MAX_FAILS}`;
   fChip.className = "chip" + (s.levelFails >= L.MAX_FAILS ? " danger" : (s.levelFails >= 4 ? " warn" : ""));
 
   const flagFrag = document.createDocumentFragment();
-  if (s.controlInverted) flagFrag.appendChild(makeChip("flip", "KEYS FLIPPED")); if (s.gravDir === -1) flagFrag.appendChild(makeChip("grav", "GRAV: UP")); if (s.jetpack) flagFrag.appendChild(makeChip("size", `JET ${s.jetFuel}%`)); if (s.autoRunner) flagFrag.appendChild(makeChip("warn", "AUTO-RUN")); if (s.hasClone) flagFrag.appendChild(makeChip("size", "CLONE"));
+  if (s.controlInverted) flagFrag.appendChild(makeChip("flip", "KEYS FLIPPED")); if (s.gravDir === -1) flagFrag.appendChild(makeChip("grav", "GRAV: UP")); if (s.jetpack) flagFrag.appendChild(makeChip("size", `JET ${s.jetFuel}%`)); if (s.autoRunner) flagFrag.appendChild(makeChip("warn", "AUTO-RUN")); if (s.hasClone) flagFrag.appendChild(makeChip("size", "CLONE")); if (s.hasChaser) flagFrag.appendChild(makeChip("danger", "CHASER")); if (s.roleReversal) flagFrag.appendChild(makeChip(s.roleFlipped ? "ok" : "danger", s.roleFlipped ? "DOOR SAFE" : "MIMIC DOOR")); if (s.maxJumps === 1) flagFrag.appendChild(makeChip("rule", "1 JUMP"));
   if (s.playerScale < 0.9) flagFrag.appendChild(makeChip("size", "SIZE: TINY"));
   if (s.playerScale > 1.1) flagFrag.appendChild(makeChip("size", "SIZE: GIANT"));
   if (s.hasWrap) flagFrag.appendChild(makeChip("wrap", "WRAP ON"));
