@@ -1,5 +1,5 @@
 const TOTAL_LEVELS = 30, MAX_FAILS = 5, W = 800, H = 360, FLOOR_Y = H - 46, CEIL_Y = 34, BASE_W = 22, BASE_H = 30;
-const PACKED_META = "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";
+const PACKED_META = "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";
 let decodedMeta = null;
 
 function getMeta() {
@@ -34,33 +34,36 @@ function makeChunk(x, y, w, h, o = {}) {
     x: Math.round(x), origX: Math.round(x), y: Math.round(y), origY: Math.round(y),
     w: Math.round(w), origW: Math.round(w), h: Math.round(h), dx: 0,
     isGround: !!o.isGround, breakable: !!o.breakable, fakeFloor: !!o.fakeFloor,
+    ghostFake: !!o.ghostFake, ghostAlpha: 1,
     icy: !!o.icy, solidBlock: !!o.solidBlock, splitDx: o.splitDx || 0,
     shrinkRate: o.shrinkRate || 0, minW: o.minW || 18, hiddenUntilBtn: !!o.hiddenUntilBtn,
     disappear: !!o.disappear, cycleLen: o.cycleLen || 156, solidLen: o.solidLen || 96,
     stepPhase: o.stepPhase || 0, gone: !!o.hiddenUntilBtn, warnBlink: false,
     stairDir: o.stairDir || null, state: "solid", breakDelay: o.breakDelay || 22,
-    timer: 0, fallVy: 0, respawnTimer: 0, respawnDelay: o.respawnDelay || 155,
-    moveAmp: o.moveAmp || 0, moveSpd: o.moveSpd || 0, phase: o.phase || 0
+    timer: 0, fallVy: 0, respawnTimer: 0, respawnDelay: o.respawnDelay || 145,
+    moveAmp: o.moveAmp || 0, moveSpd: o.moveSpd || 0, phase: o.phase || 0,
+    moveOnLand: !!o.moveOnLand, moveActive: !o.moveOnLand
   };
 }
 const makePushBlock = (x, y, s = 30) => ({ x: Math.round(x), origX: Math.round(x), y: Math.round(y), origY: Math.round(y), w: s, h: s, vy: 0, respawnTimer: 0 });
 const makeButton = (x, y, o = {}) => ({ x: Math.round(x), y: Math.round(y), w: 36, h: 12, pressed: false, twist: o.twist || null, label: o.label || "BTN" });
 const makeSawH = (x, y, r, vx, minX, maxX) => ({ kind: "H", x, y, r, vx, vy: 0, minX, maxX, minY: y, maxY: y, a: 0 });
 const makeSawV = (x, y, r, vy, minY, maxY) => ({ kind: "V", x, y, r, vx: 0, vy, minX: x, maxX: x, minY, maxY, a: 0 });
-const makeDoor = (x, y, stops) => ({ x: Math.round(x), y: Math.round(y), w: 34, h: 52, targetX: Math.round(x), targetY: Math.round(y), stops: stops || [], stopIdx: 0, cd: 0 });
+const makeDoor = (x, y, stops, o = {}) => ({ x: Math.round(x), y: Math.round(y), w: 34, h: 52, targetX: Math.round(x), targetY: Math.round(y), stops: stops || [], stopIdx: 0, cd: 0, teleport: !!o.teleport });
 const makeCrusher = (x, origY, w, h, stopY, dir = "DOWN") => ({ x: Math.round(x), origY: Math.round(origY), y: Math.round(origY), w: Math.round(w), h: Math.round(h), stopY: Math.round(stopY), dir, state: "idle", timer: 0 });
-const makeShiftWall = (x, y, targetY, w, h, trigX, spd = 3.2) => ({ x: Math.round(x), y: Math.round(y), origY: Math.round(y), targetY: Math.round(targetY), w: Math.round(w), h: Math.round(h), trigX: Math.round(trigX), triggered: false, spd });
+const makeShiftWall = (x, y, targetY, w, h, trigX, spd = 3.2, o = {}) => ({ x: Math.round(x), origX: Math.round(x), targetX: Math.round(o.targetX !== undefined ? o.targetX : x), y: Math.round(y), origY: Math.round(y), targetY: Math.round(targetY), w: Math.round(w), h: Math.round(h), trigX: Math.round(trigX), triggered: false, spd });
 const makeSpring = (x, y, power = -15.0) => ({ x: Math.round(x), y: Math.round(y), w: 34, h: 12, power, bounceAnim: 0 });
 const makeAccelSaw = (x, y, r = 13, dir = -1, maxVx = 9.0) => ({ x: Math.round(x), origX: Math.round(x), y: Math.round(y), r, launchDir: dir, dir, vx: 0, accel: 0.42, maxVx, state: "idle", respawnTimer: 0, a: 0 });
 const makeSpike = (x, y, w, h, dir = "DOWN") => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), dir });
-const clampDoorX = (plat, rawX) => Math.round(Math.max(plat.x + 8, Math.min(plat.x + plat.w - 42, rawX)));
+const makeFakeCheckpoint = (x, y) => ({ x: Math.round(x), y: Math.round(y), w: 22, h: 34, active: true, visible: true });
+const makeChasingSpike = (x, y, minX, maxX, spd = 2.2) => ({ x: Math.round(x), origX: Math.round(x), y: Math.round(y), w: 34, h: 18, minX: Math.round(minX), maxX: Math.round(maxX), spd, trigDist: 230 });
 
 function buildStage(idx) {
-  const lvl = idx + 1, tier = tierOf(lvl), tricks = pairAt(idx), has = (t) => tricks.indexOf(t) !== -1;
+  const lvl = idx + 1, tier = tierOf(lvl);
   const plats = [], haz = [], fakeDoors = [], hiddenSpikes = [], coinBombs = [], spikeBalls = [], portals = [];
   const sizeZones = [], gravZones = [], ruleZones = [], pushBlocks = [], buttons = [], flipZones = [];
   const crushers = [], springs = [], accelSaws = [], glitchZones = [], staticSpikes = [], fakeHazards = [];
-  const chasers = [], camZones = [], shiftWalls = [];
+  const chasers = [], camZones = [], shiftWalls = [], fakeCheckpoints = [], chasingSpikes = [];
 
   let spawn = { x: 34, y: FLOOR_Y - BASE_H - 2 }, cloneSpawn = null, cloneDoor = null;
   let door = makeDoor(W - 64, FLOOR_Y - 52, []);
@@ -68,262 +71,278 @@ function buildStage(idx) {
   let jetpack = false, autoRunner = false, autoSpeed = 3.9, maxJumps = 2;
   let roleReversal = false, roleSwitch = null, mimicDoor = null, exitAmbush = null;
 
-  // ================= LEVELS 10 - 15 (EXISTING + ALL 10 LEVEL DEVIL-EST MECHANICS) =================
-  if (lvl === 10) {
-    // Existing: Timed Spike Ball + Shifting Portal | Added: Reversed Controls + Fake vs Real Hazards + Jump Spikes
-    startPlat = makeChunk(0, FLOOR_Y, 240, 46, { isGround: true });
-    midPlat = makeChunk(290, FLOOR_Y - 28, 210, 74, { isGround: true });
-    exitPlat = makeChunk(555, FLOOR_Y, 245, 46, { isGround: true });
+  // ================= LEVELS 1 - 3 (UNTOUCHED) =================
+  if (lvl === 1) {
+    startPlat = makeChunk(0, FLOOR_Y, 250, 46, { isGround: true });
+    exitPlat = makeChunk(342, FLOOR_Y, W - 342, 46, { isGround: true });
+    plats.push(startPlat, makeChunk(250, FLOOR_Y, 92, 46, { isGround: true, fakeFloor: true, breakDelay: 18, respawnDelay: 130 }), exitPlat);
+    door = makeDoor(590, FLOOR_Y - 52, [{ x: 718, y: FLOOR_Y - 52 }]);
+  } else if (lvl === 2) {
+    startPlat = makeChunk(0, FLOOR_Y, W, 46, { isGround: true });
+    midPlat = makeChunk(295, FLOOR_Y - 56, 150, 24);
+    plats.push(startPlat, midPlat);
+    door = makeDoor(718, FLOOR_Y - 52, []);
+    fakeDoors.push({ x: 353, y: FLOOR_Y - 56 - 52, w: 34, h: 52, popped: false, lethal: false });
+    hiddenSpikes.push({ x: 196, y: FLOOR_Y, w: 38, h: 20, dir: "UP", trigDist: 76, rise: 0, active: false }, { x: 545, y: FLOOR_Y, w: 38, h: 20, dir: "UP", trigDist: 76, rise: 0, active: false });
+  } else if (lvl === 3) {
+    startPlat = makeChunk(0, FLOOR_Y, 108, 46, { isGround: true }); exitPlat = makeChunk(W - 148, FLOOR_Y, 148, 46, { isGround: true });
+    plats.push(startPlat, makeChunk(140, FLOOR_Y - 16, 92, 24, { disappear: true, cycleLen: 160, solidLen: 104, stepPhase: 0 }), makeChunk(268, FLOOR_Y - 36, 92, 24, { fakeFloor: true, breakDelay: 16, respawnDelay: 155 }), makeChunk(398, FLOOR_Y - 18, 92, 24, { disappear: true, cycleLen: 160, solidLen: 104, stepPhase: 78, moveAmp: 14, moveSpd: 0.025, phase: 0.5 }), makeChunk(528, FLOOR_Y - 36, 86, 24, { breakable: true, stairDir: "H", breakDelay: 22, respawnDelay: 155 }), exitPlat);
+
+  // ================= LEVELS 4 - 9 (UPGRADED WITH TOP 15 TRICKS) =================
+  } else if (lvl === 4) {
+    // Disappearing Floor + 100% Invisible Spikes + Fake Checkpoint
+    startPlat = makeChunk(0, FLOOR_Y, 130, 46, { isGround: true });
+    midPlat = makeChunk(296, 266, 150, 26, { isGround: true });
+    exitPlat = makeChunk(614, 214, 186, 146, { isGround: true });
+    plats.push(
+      startPlat,
+      makeChunk(166, 290, 88, 24, { disappear: true, cycleLen: 156, solidLen: 100, stepPhase: 0 }),
+      midPlat,
+      makeChunk(486, 240, 88, 24, { disappear: true, cycleLen: 156, solidLen: 100, stepPhase: 68 }),
+      exitPlat
+    );
+    fakeCheckpoints.push(makeFakeCheckpoint(360, 266 - 34));
+    hiddenSpikes.push(
+      { x: 312, y: 266, w: 34, h: 20, dir: "UP", trigDist: 86, invisible: true, rise: 0, active: false },
+      { x: 650, y: 214, w: 34, h: 20, dir: "UP", trigDist: 86, invisible: true, rise: 0, active: false }
+    );
+    door = makeDoor(740, 214 - 52, []);
+  } else if (lvl === 5) {
+    // Fake Ghost Platform + Fake Exit Door (triggers spikes) + Timed Spike Ball
+    startPlat = makeChunk(0, FLOOR_Y, 120, 46, { isGround: true });
+    const real1 = makeChunk(156, 292, 86, 24, { isGround: true });
+    const ghost1 = makeChunk(274, 272, 84, 24, { isGround: true, ghostFake: true, respawnDelay: 120 });
+    midPlat = makeChunk(392, 268, 160, 26, { isGround: true });
+    exitPlat = makeChunk(606, 248, 194, 112, { isGround: true });
+    plats.push(startPlat, real1, ghost1, midPlat, exitPlat);
+    spikeBalls.push({ anchorX: 316, anchorY: 16, len: 168, angle: 0, amp: 0.68, spd: 0.04, r: 11, x: 316, y: 184 });
+    fakeDoors.push({ x: 455, y: 268 - 52, w: 34, h: 52, popped: false, lethal: false, triggerSpikes: true });
+    hiddenSpikes.push(
+      { x: 408, y: 268, w: 34, h: 20, dir: "UP", trigDist: 0, onFakeDoor: true, invisible: true, rise: 0, active: false },
+      { x: 502, y: 268, w: 34, h: 20, dir: "UP", trigDist: 0, onFakeDoor: true, invisible: true, rise: 0, active: false }
+    );
+    door = makeDoor(740, 248 - 52, []);
+  } else if (lvl === 6) {
+    // Moving Ground (moves sideways when landed on) + Delayed Explosion Bomb + Fake Door -> Spikes
+    startPlat = makeChunk(0, FLOOR_Y, 124, 46, { isGround: true });
+    const mov1 = makeChunk(166, 296, 108, 24, { isGround: true, moveOnLand: true, moveAmp: 46, moveSpd: 0.055 });
+    midPlat = makeChunk(334, 276, 160, 26, { isGround: true });
+    const mov2 = makeChunk(534, 258, 96, 24, { isGround: true, moveOnLand: true, moveAmp: 38, moveSpd: 0.065 });
+    exitPlat = makeChunk(668, 248, 132, 112, { isGround: true });
+    plats.push(startPlat, mov1, midPlat, mov2, exitPlat);
+    coinBombs.push({ x: 428, y: 276 - 16, r: 10, style: "bomb", state: "coin", timer: 0, fuse: 52, blastR: 46, boomLife: 0, reform: 0 });
+    fakeDoors.push({ x: 354, y: 276 - 52, w: 34, h: 52, popped: false, lethal: false, triggerSpikes: true });
+    hiddenSpikes.push({ x: 448, y: 276, w: 34, h: 20, dir: "UP", trigDist: 0, onFakeDoor: true, invisible: true, rise: 0, active: false });
+    door = makeDoor(744, 248 - 52, []);
+  } else if (lvl === 7) {
+    // Falling Ceilings + Invisible Spikes + Delayed Explosion Bomb
+    startPlat = makeChunk(0, FLOOR_Y, 340, 46, { isGround: true });
+    midPlat = makeChunk(388, 292, 175, 68, { isGround: true });
+    exitPlat = makeChunk(610, FLOOR_Y, 190, 46, { isGround: true });
+    plats.push(startPlat, midPlat, exitPlat);
+    crushers.push(makeCrusher(158, CEIL_Y, 82, 42, FLOOR_Y, "DOWN"), makeCrusher(436, CEIL_Y, 78, 42, 292, "DOWN"));
+    coinBombs.push({ x: 476, y: 292 - 16, r: 10, style: "bomb", state: "coin", timer: 0, fuse: 50, blastR: 46, boomLife: 0, reform: 0 });
+    hiddenSpikes.push(
+      { x: 278, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 82, invisible: true, rise: 0, active: false },
+      { x: 654, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 80, invisible: true, rise: 0, active: false }
+    );
+    door = makeDoor(740, FLOOR_Y - 52, []);
+  } else if (lvl === 8) {
+    // Teleporting Exit Door + Disappearing Floor + Fake Ghost Platform
+    startPlat = makeChunk(0, FLOOR_Y, 118, 46, { isGround: true });
+    const dis1 = makeChunk(156, 294, 88, 24, { disappear: true, cycleLen: 152, solidLen: 98, stepPhase: 0 });
+    midPlat = makeChunk(284, 274, 150, 26, { isGround: true });
+    const ghost1 = makeChunk(472, 254, 82, 24, { isGround: true, ghostFake: true, respawnDelay: 120 });
+    const upperSafe = makeChunk(468, 184, 108, 22, { isGround: true });
+    exitPlat = makeChunk(606, 274, 194, 86, { isGround: true });
+    plats.push(startPlat, dis1, midPlat, ghost1, upperSafe, exitPlat);
+    haz.push(makeSawH(400, 142, 11, 3.0, 260, 620));
+    door = makeDoor(734, 274 - 52, [{ x: 504, y: 184 - 52 }, { x: 342, y: 274 - 52 }], { teleport: true });
+  } else if (lvl === 9) {
+    // Moving Wall (horizontal) + Teleporting Exit Door + Shifting Portal
+    startPlat = makeChunk(0, FLOOR_Y, 310, 46, { isGround: true });
+    midPlat = makeChunk(364, 292, 165, 68, { isGround: true });
+    exitPlat = makeChunk(582, 272, 218, 88, { isGround: true });
+    plats.push(startPlat, midPlat, exitPlat);
+    shiftWalls.push(makeShiftWall(275, 228, 228, 24, 86, 110, 3.6, { targetX: 64 }));
+    portals.push({ entryX: 446, entryY: 292 - 28, origX: 446, exitX: 616, exitY: 272 - 28, r: 17, shiftDone: false, shiftDx: -30, angle: 0 });
+    door = makeDoor(736, 272 - 52, [{ x: 428, y: 292 - 52 }], { teleport: true });
+
+  // ================= LEVELS 10 - 15 (UNTOUCHED - LEVEL DEVIL-EST MECHANICS) =================
+  } else if (lvl === 10) {
+    startPlat = makeChunk(0, FLOOR_Y, 240, 46, { isGround: true }); midPlat = makeChunk(290, FLOOR_Y - 28, 210, 74, { isGround: true }); exitPlat = makeChunk(555, FLOOR_Y, 245, 46, { isGround: true });
     plats.push(startPlat, midPlat, exitPlat);
     flipZones.push({ x: 162, y: FLOOR_Y - 82, w: 36, h: 82, fired: false }, { x: 462, y: FLOOR_Y - 110, w: 36, h: 82, fired: false });
-    fakeHazards.push(
-      { kind: "spike", x: 102, y: FLOOR_Y - 20, w: 42, h: 20, dir: "UP", revealed: false },
-      { kind: "saw", x: 396, y: FLOOR_Y - 46, r: 14, a: 0, revealed: false },
-      { kind: "spike", x: 656, y: FLOOR_Y - 20, w: 42, h: 20, dir: "UP", revealed: false }
-    );
-    hiddenSpikes.push(
-      { x: 326, y: FLOOR_Y - 28, w: 34, h: 20, dir: "UP", trigDist: 62, onJump: true, rise: 0, active: false },
-      { x: 596, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 70, rise: 0, active: false }
-    );
+    fakeHazards.push({ kind: "spike", x: 102, y: FLOOR_Y - 20, w: 42, h: 20, dir: "UP", revealed: false }, { kind: "saw", x: 396, y: FLOOR_Y - 46, r: 14, a: 0, revealed: false }, { kind: "spike", x: 656, y: FLOOR_Y - 20, w: 42, h: 20, dir: "UP", revealed: false });
+    hiddenSpikes.push({ x: 326, y: FLOOR_Y - 28, w: 34, h: 20, dir: "UP", trigDist: 62, onJump: true, rise: 0, active: false }, { x: 596, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 70, rise: 0, active: false });
     spikeBalls.push({ anchorX: 264, anchorY: 16, len: 165, angle: 0, amp: 0.65, spd: 0.042, r: 11, x: 264, y: 181 });
     portals.push({ entryX: 430, entryY: FLOOR_Y - 58, origX: 430, exitX: 576, exitY: FLOOR_Y - 30, r: 17, shiftDone: false, shiftDx: -28, angle: 0 });
     door = makeDoor(738, FLOOR_Y - 52, []);
   } else if (lvl === 11) {
-    // Existing: Fake Floor + Hidden Spikes | Added: Shrinking & Shifting Platforms + Ceiling/Floor Spikes + Surprise Saw
     startPlat = makeChunk(0, FLOOR_Y, 115, 46, { isGround: true });
-    const shr1 = makeChunk(148, FLOOR_Y - 20, 110, 24, { shrinkRate: 1.0, minW: 16, respawnDelay: 120 });
-    const mov1 = makeChunk(296, FLOOR_Y - 52, 98, 24, { moveAmp: 26, moveSpd: 0.04, phase: 0, shrinkRate: 0.65, minW: 20, respawnDelay: 130 });
-    const ceilAnchor = makeChunk(392, 152, 110, 20, { isGround: true, solidBlock: true });
-    const fake1 = makeChunk(446, FLOOR_Y - 46, 110, 24, { fakeFloor: true, breakDelay: 16, shrinkRate: 0.85, minW: 18, respawnDelay: 120 });
-    exitPlat = makeChunk(610, FLOOR_Y - 20, 190, 66, { isGround: true });
-    plats.push(startPlat, shr1, mov1, ceilAnchor, fake1, exitPlat);
-    hiddenSpikes.push(
-      { x: 426, y: 172, w: 40, h: 20, dir: "DOWN", trigDist: 82, rise: 0, active: false },
-      { x: 646, y: FLOOR_Y - 20, w: 36, h: 20, dir: "UP", trigDist: 82, onJump: true, rise: 0, active: false }
-    );
+    plats.push(startPlat, makeChunk(148, FLOOR_Y - 20, 110, 24, { shrinkRate: 1.0, minW: 16, respawnDelay: 120 }), makeChunk(296, FLOOR_Y - 52, 98, 24, { moveAmp: 26, moveSpd: 0.04, phase: 0, shrinkRate: 0.65, minW: 20, respawnDelay: 130 }), makeChunk(392, 152, 110, 20, { isGround: true, solidBlock: true }), makeChunk(446, FLOOR_Y - 46, 110, 24, { fakeFloor: true, breakDelay: 16, shrinkRate: 0.85, minW: 18, respawnDelay: 120 }), makeChunk(610, FLOOR_Y - 20, 190, 66, { isGround: true }));
+    hiddenSpikes.push({ x: 426, y: 172, w: 40, h: 20, dir: "DOWN", trigDist: 82, rise: 0, active: false }, { x: 646, y: FLOOR_Y - 20, w: 36, h: 20, dir: "UP", trigDist: 82, onJump: true, rise: 0, active: false });
     accelSaws.push(makeAccelSaw(704, FLOOR_Y - 34, 12, -1, 8.2));
     door = makeDoor(744, FLOOR_Y - 20 - 52, []);
   } else if (lvl === 12) {
-    // Existing: Disappearing Step + Timed Spike Ball | Added: Fake Doors & Goal Trolls + Button Twists
-    startPlat = makeChunk(0, FLOOR_Y, 275, 46, { isGround: true });
-    const dis1 = makeChunk(288, FLOOR_Y - 8, 128, 22, { disappear: true, cycleLen: 152, solidLen: 102, stepPhase: 0, hiddenUntilBtn: true });
-    const upperPlat = makeChunk(108, FLOOR_Y - 96, 142, 22, { isGround: true });
-    midPlat = makeChunk(430, FLOOR_Y - 24, 155, 70, { isGround: true });
-    exitPlat = makeChunk(620, FLOOR_Y - 64, 180, 110, { isGround: true });
-    plats.push(startPlat, dis1, upperPlat, midPlat, exitPlat);
+    startPlat = makeChunk(0, FLOOR_Y, 275, 46, { isGround: true }); midPlat = makeChunk(430, FLOOR_Y - 24, 155, 70, { isGround: true }); exitPlat = makeChunk(620, FLOOR_Y - 64, 180, 110, { isGround: true });
+    plats.push(startPlat, makeChunk(288, FLOOR_Y - 8, 128, 22, { disappear: true, cycleLen: 152, solidLen: 102, stepPhase: 0, hiddenUntilBtn: true }), makeChunk(108, FLOOR_Y - 96, 142, 22, { isGround: true }), midPlat, exitPlat);
     spikeBalls.push({ anchorX: 354, anchorY: 16, len: 165, angle: 0, amp: 0.65, spd: 0.044, r: 11, x: 354, y: 181 });
-    fakeDoors.push(
-      { x: 222, y: FLOOR_Y - 52, w: 34, h: 52, popped: false, lethal: false },
-      { x: 472, y: FLOOR_Y - 24 - 52, w: 34, h: 52, popped: false, lethal: true }
-    );
-    buttons.push(
-      makeButton(160, FLOOR_Y - 96 - 12, { twist: "revealBridge", label: "BRIDGE" }),
-      makeButton(536, FLOOR_Y - 24 - 12, { twist: "flipControls", label: "UNLOCK" })
-    );
+    fakeDoors.push({ x: 222, y: FLOOR_Y - 52, w: 34, h: 52, popped: false, lethal: false }, { x: 472, y: FLOOR_Y - 24 - 52, w: 34, h: 52, popped: false, lethal: true });
+    buttons.push(makeButton(160, FLOOR_Y - 96 - 12, { twist: "revealBridge", label: "BRIDGE" }), makeButton(536, FLOOR_Y - 24 - 12, { twist: "flipControls", label: "UNLOCK" }));
     door = makeDoor(658, FLOOR_Y - 64 - 52, [{ x: 744, y: FLOOR_Y - 64 - 52 }, { x: 636, y: FLOOR_Y - 64 - 52 }]);
   } else if (lvl === 13) {
-    // Existing: Coin Bomb + Size Shift | Added: Action Restrictions (1 Jump + No Backtrack) + Camera Zoom/Pan/Flash
     maxJumps = 1;
-    startPlat = makeChunk(0, FLOOR_Y, 175, 46, { isGround: true });
-    const p1 = makeChunk(224, FLOOR_Y - 28, 122, 24, { isGround: true });
-    const p2 = makeChunk(386, FLOOR_Y - 54, 122, 24, { isGround: true });
-    const p3 = makeChunk(546, FLOOR_Y - 26, 102, 24, { fakeFloor: true, breakDelay: 22, respawnDelay: 130 });
-    exitPlat = makeChunk(682, FLOOR_Y, 118, 46, { isGround: true });
-    plats.push(startPlat, p1, p2, p3, exitPlat);
+    plats.push(makeChunk(0, FLOOR_Y, 175, 46, { isGround: true }), makeChunk(224, FLOOR_Y - 28, 122, 24, { isGround: true }), makeChunk(386, FLOOR_Y - 54, 122, 24, { isGround: true }), makeChunk(546, FLOOR_Y - 26, 102, 24, { fakeFloor: true, breakDelay: 22, respawnDelay: 130 }), makeChunk(682, FLOOR_Y, 118, 46, { isGround: true }));
     ruleZones.push({ x: 118, y: FLOOR_Y - 84, w: 38, h: 84, forbidDir: "LEFT", fired: false });
     sizeZones.push({ x: 256, y: FLOOR_Y - 98, w: 36, h: 70, targetScale: 0.72, label: "TINY" });
     coinBombs.push({ x: 446, y: FLOOR_Y - 82, r: 10, state: "coin", timer: 0, fuse: 26, blastR: 42, boomLife: 0, reform: 0 });
-    camZones.push(
-      { x: 205, y: 120, w: 46, h: 220, zoom: 1.5, panX: 36, panY: -10, flash: true, dur: 145, fired: false },
-      { x: 472, y: 120, w: 46, h: 220, zoom: 1.32, panX: -48, panY: 12, flash: true, dur: 115, fired: false }
-    );
+    camZones.push({ x: 205, y: 120, w: 46, h: 220, zoom: 1.5, panX: 36, panY: -10, flash: true, dur: 145, fired: false }, { x: 472, y: 120, w: 46, h: 220, zoom: 1.32, panX: -48, panY: 12, flash: true, dur: 115, fired: false });
     hiddenSpikes.push({ x: 406, y: FLOOR_Y - 54, w: 30, h: 20, dir: "UP", trigDist: 62, rise: 0, active: false });
     haz.push(makeSawV(522, 200, 11, 2.7, 130, 296));
     door = makeDoor(740, FLOOR_Y - 52, []);
   } else if (lvl === 14) {
-    // Existing: Hidden Spikes + Crate Push | Added: Clones + Chasing Enemy + Surprise Saw
-    const b1 = makeChunk(0, FLOOR_Y, 224, 46, { isGround: true });
-    const b2 = makeChunk(288, FLOOR_Y, 206, 46, { isGround: true });
-    const b3 = makeChunk(558, FLOOR_Y, 242, 46, { isGround: true });
-    const t1 = makeChunk(0, 172, 232, 22, { isGround: true });
-    const t2 = makeChunk(296, 172, 198, 22, { isGround: true });
-    const t3 = makeChunk(558, 172, 242, 22, { isGround: true });
-    plats.push(b1, b2, b3, t1, t2, t3);
-    spawn = { x: 64, y: FLOOR_Y - BASE_H - 2 };
-    cloneSpawn = { x: 64, y: 172 - BASE_H - 2 };
-    cloneDoor = { x: 740, y: 172 - 52, w: 34, h: 52 };
+    plats.push(makeChunk(0, FLOOR_Y, 224, 46, { isGround: true }), makeChunk(288, FLOOR_Y, 206, 46, { isGround: true }), makeChunk(558, FLOOR_Y, 242, 46, { isGround: true }), makeChunk(0, 172, 232, 22, { isGround: true }), makeChunk(296, 172, 198, 22, { isGround: true }), makeChunk(558, 172, 242, 22, { isGround: true }));
+    spawn = { x: 64, y: FLOOR_Y - BASE_H - 2 }; cloneSpawn = { x: 64, y: 172 - BASE_H - 2 }; cloneDoor = { x: 740, y: 172 - 52, w: 34, h: 52 };
     door = makeDoor(740, FLOOR_Y - 52, []);
     pushBlocks.push(makePushBlock(146, FLOOR_Y - 30, 28));
     chasers.push({ x: -20, y: FLOOR_Y - 18, origX: -20, origY: FLOOR_Y - 18, r: 15, speed: 2.0, maxSpeed: 3.35, active: false, delay: 34, a: 0 });
     accelSaws.push(makeAccelSaw(412, FLOOR_Y - 14, 12, -1, 7.6));
-    hiddenSpikes.push(
-      { x: 356, y: 172, w: 34, h: 20, dir: "UP", trigDist: 68, rise: 0, active: false },
-      { x: 636, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 70, rise: 0, active: false }
-    );
+    hiddenSpikes.push({ x: 356, y: 172, w: 34, h: 20, dir: "UP", trigDist: 68, rise: 0, active: false }, { x: 636, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 70, rise: 0, active: false });
   } else if (lvl === 15) {
-    // Existing: Shifting Portal + Coin Bomb | Added: Role Reversal (Chasing Mimic Door + SAFE? Spike Switch) + Shrinking Ledge + Camera Zoom
     roleReversal = true;
-    const ground = makeChunk(0, FLOOR_Y, W, 46, { isGround: true });
-    const leftLedge = makeChunk(92, FLOOR_Y - 82, 130, 22, { isGround: true, shrinkRate: 0.45, minW: 42, respawnDelay: 120 });
-    midPlat = makeChunk(334, FLOOR_Y - 116, 132, 22, { isGround: true });
-    const rightLedge = makeChunk(578, FLOOR_Y - 82, 130, 22, { isGround: true });
-    plats.push(ground, leftLedge, midPlat, rightLedge);
+    plats.push(makeChunk(0, FLOOR_Y, W, 46, { isGround: true }), makeChunk(92, FLOOR_Y - 82, 130, 22, { isGround: true, shrinkRate: 0.45, minW: 42, respawnDelay: 120 }), makeChunk(334, FLOOR_Y - 116, 132, 22, { isGround: true }), makeChunk(578, FLOOR_Y - 82, 130, 22, { isGround: true }));
     mimicDoor = { x: 688, y: FLOOR_Y - 52, origX: 688, origY: FLOOR_Y - 52, w: 34, h: 52, speed: 2.35, tamed: false };
     roleSwitch = { x: 382, y: FLOOR_Y - 116 - 22, w: 36, h: 22, triggered: false };
     coinBombs.push({ x: 642, y: FLOOR_Y - 110, r: 10, state: "coin", timer: 0, fuse: 24, blastR: 42, boomLife: 0, reform: 0 });
     portals.push({ entryX: 152, entryY: FLOOR_Y - 110, origX: 152, exitX: 358, exitY: FLOOR_Y - 144, r: 16, shiftDone: false, shiftDx: 24, angle: 0 });
-    fakeHazards.push(
-      { kind: "spike", x: 245, y: FLOOR_Y - 20, w: 42, h: 20, dir: "UP", revealed: false, flipOnRole: true },
-      { kind: "spike", x: 515, y: FLOOR_Y - 20, w: 42, h: 20, dir: "UP", revealed: false, flipOnRole: true }
-    );
+    fakeHazards.push({ kind: "spike", x: 245, y: FLOOR_Y - 20, w: 42, h: 20, dir: "UP", revealed: false, flipOnRole: true }, { kind: "spike", x: 515, y: FLOOR_Y - 20, w: 42, h: 20, dir: "UP", revealed: false, flipOnRole: true });
     camZones.push({ x: 235, y: 110, w: 42, h: 204, zoom: 1.28, panX: 0, panY: 0, flash: true, dur: 85, fired: false });
     door = makeDoor(688, FLOOR_Y - 52, []);
 
-  // ================= DIFFICULT TIER: LEVELS 21 - 30 (EXISTING + ALL 20 LEVEL DEVIL CHALLENGES, HARDEST LAST) =================
+  // ================= LEVELS 16 - 20 (UPGRADED WITH TOP 15 TRICKS + ULTIMATE TROLL LEVEL) =================
+  } else if (lvl === 16) {
+    // Shrinking Player + Spikes That Chase the Player + Teleporting Exit Door
+    startPlat = makeChunk(0, FLOOR_Y, 360, 46, { isGround: true });
+    const lowBeam = makeChunk(184, FLOOR_Y - 46, 92, 20, { isGround: true, solidBlock: true });
+    midPlat = makeChunk(404, 290, 178, 70, { isGround: true });
+    exitPlat = makeChunk(624, 290, 176, 70, { isGround: true });
+    plats.push(startPlat, lowBeam, midPlat, exitPlat);
+    sizeZones.push({ x: 116, y: FLOOR_Y - 72, w: 38, h: 72, targetScale: 0.56, label: "TINY" });
+    staticSpikes.push(makeSpike(184, FLOOR_Y - 46 - 18, 92, 18, "UP"));
+    chasingSpikes.push(makeChasingSpike(540, 290, 408, 546, 2.3));
+    haz.push(makeSawH(490, 212, 11, 3.6, 380, 620));
+    door = makeDoor(738, 290 - 52, [{ x: 646, y: 290 - 52 }], { teleport: true });
+  } else if (lvl === 17) {
+    // Fake Exit Door -> Spikes + Fake Checkpoint + Moving Ground on Land + Button Gate
+    startPlat = makeChunk(0, FLOOR_Y, 130, 46, { isGround: true });
+    const mov1 = makeChunk(168, 292, 102, 24, { isGround: true, moveOnLand: true, moveAmp: 42, moveSpd: 0.06 });
+    midPlat = makeChunk(324, 272, 168, 26, { isGround: true });
+    const btnPlat = makeChunk(368, 174, 86, 20, { isGround: true });
+    const mov2 = makeChunk(528, 256, 86, 24, { isGround: true, moveOnLand: true, moveAmp: 32, moveSpd: 0.065 });
+    exitPlat = makeChunk(650, 246, 150, 114, { isGround: true });
+    plats.push(startPlat, mov1, midPlat, btnPlat, mov2, exitPlat);
+    fakeCheckpoints.push(makeFakeCheckpoint(396, 272 - 34));
+    fakeDoors.push({ x: 438, y: 272 - 52, w: 34, h: 52, popped: false, lethal: false, triggerSpikes: true });
+    hiddenSpikes.push({ x: 344, y: 272, w: 34, h: 20, dir: "UP", trigDist: 0, onFakeDoor: true, invisible: true, rise: 0, active: false });
+    buttons.push(makeButton(393, 174 - 12, { label: "UNLOCK" }));
+    door = makeDoor(742, 246 - 52, []);
+  } else if (lvl === 18) {
+    // Gravity Reversal + Falling Ceiling + Spikes That Chase the Player + Timed Spike Ball
+    startPlat = makeChunk(0, FLOOR_Y, 198, 46, { isGround: true });
+    const ceilL = makeChunk(110, CEIL_Y, 260, 18, { isGround: true });
+    const midCeil = makeChunk(392, CEIL_Y, 92, 18, { fakeFloor: true, breakDelay: 16, respawnDelay: 140 });
+    const ceilR = makeChunk(502, CEIL_Y, 190, 18, { isGround: true });
+    exitPlat = makeChunk(502, FLOOR_Y, 298, 46, { isGround: true });
+    plats.push(startPlat, ceilL, midCeil, ceilR, exitPlat);
+    gravZones.push({ x: 134, y: FLOOR_Y - 82, w: 46, h: 82, targetGrav: -1, cd: 0 }, { x: 544, y: CEIL_Y + 18, w: 50, h: 82, targetGrav: 1, cd: 0 });
+    spikeBalls.push({ anchorX: 330, anchorY: CEIL_Y + 18, len: 86, angle: 0, amp: 0.76, spd: 0.044, r: 12, x: 330, y: 138 });
+    crushers.push(makeCrusher(622, CEIL_Y + 18, 64, 38, FLOOR_Y, "DOWN"));
+    chasingSpikes.push(makeChasingSpike(716, FLOOR_Y, 512, 740, 2.4));
+    door = makeDoor(744, FLOOR_Y - 52, []);
+  } else if (lvl === 19) {
+    // Reversed Controls + Moving Wall (horizontal) + Fake Ghost Platform + Gravity Reversal
+    startPlat = makeChunk(0, FLOOR_Y, 210, 46, { isGround: true });
+    const ghost1 = makeChunk(244, 294, 78, 24, { isGround: true, ghostFake: true, respawnDelay: 120 });
+    const ceilBridge = makeChunk(150, CEIL_Y, 380, 18, { isGround: true });
+    midPlat = makeChunk(352, 294, 185, 66, { isGround: true });
+    exitPlat = makeChunk(586, 294, 214, 66, { isGround: true });
+    plats.push(startPlat, ghost1, ceilBridge, midPlat, exitPlat);
+    flipZones.push({ x: 120, y: FLOOR_Y - 82, w: 36, h: 82, fired: false });
+    gravZones.push({ x: 170, y: FLOOR_Y - 82, w: 36, h: 82, targetGrav: -1, cd: 0 }, { x: 468, y: CEIL_Y + 18, w: 46, h: 82, targetGrav: 1, cd: 0 });
+    shiftWalls.push(makeShiftWall(500, 216, 216, 22, 78, 360, 3.8, { targetX: 356 }));
+    hiddenSpikes.push({ x: 642, y: 294, w: 34, h: 20, dir: "UP", trigDist: 80, invisible: true, rise: 0, active: false });
+    door = makeDoor(740, 294 - 52, []);
+  } else if (lvl === 20) {
+    // THE ULTIMATE TROLL LEVEL (Normal Finale): Disappearing Floor + Fake Checkpoint + Falling Ceiling + Reversed Controls + Chasing Spikes + Gravity Reversal + Teleporting Exit!
+    startPlat = makeChunk(0, FLOOR_Y, 114, 46, { isGround: true });
+    const disFloor = makeChunk(114, FLOOR_Y, 88, 46, { isGround: true, fakeFloor: true, breakDelay: 14, respawnDelay: 120 });
+    midPlat = makeChunk(202, FLOOR_Y, 260, 46, { isGround: true });
+    const ceilBridge = makeChunk(404, CEIL_Y, 296, 18, { isGround: true });
+    exitPlat = makeChunk(576, FLOOR_Y, 224, 46, { isGround: true });
+    plats.push(startPlat, disFloor, midPlat, ceilBridge, exitPlat);
+    fakeCheckpoints.push(makeFakeCheckpoint(226, FLOOR_Y - 34));
+    crushers.push(makeCrusher(282, CEIL_Y, 68, 40, FLOOR_Y, "DOWN"));
+    flipZones.push({ x: 368, y: FLOOR_Y - 82, w: 36, h: 82, fired: false });
+    chasingSpikes.push(makeChasingSpike(424, FLOOR_Y, 210, 430, 2.2));
+    gravZones.push({ x: 422, y: FLOOR_Y - 82, w: 38, h: 82, targetGrav: -1, cd: 0 }, { x: 646, y: CEIL_Y + 18, w: 48, h: 82, targetGrav: 1, cd: 0 });
+    door = makeDoor(738, FLOOR_Y - 52, [{ x: 604, y: FLOOR_Y - 52 }], { teleport: true });
+
+  // ================= LEVELS 21 - 30 (UNTOUCHED - DIFFICULT TIER) =================
   } else if (lvl === 21) {
-    startPlat = makeChunk(0, FLOOR_Y, 118, 46, { isGround: true });
-    midPlat = makeChunk(345, FLOOR_Y - 12, 96, 58, { isGround: true });
-    const wallPillar = makeChunk(478, FLOOR_Y - 82, 26, 82, { isGround: true, solidBlock: true });
-    exitPlat = makeChunk(625, FLOOR_Y, 175, 46, { isGround: true });
-    plats.push(
-      startPlat,
-      makeChunk(118, FLOOR_Y, 82, 46, { isGround: true, fakeFloor: true, breakDelay: 12, respawnDelay: 125, splitDx: -1.1 }),
-      makeChunk(200, FLOOR_Y, 88, 46, { isGround: true, fakeFloor: true, breakDelay: 10, respawnDelay: 125, splitDx: 1.4 }),
-      midPlat, wallPillar,
-      makeChunk(504, FLOOR_Y - 22, 92, 24, { fakeFloor: true, breakDelay: 11, respawnDelay: 125, splitDx: 1.2 }),
-      exitPlat
-    );
-    hiddenSpikes.push(
-      { x: 145, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 70, rise: 0, active: false },
-      { x: 374, y: FLOOR_Y - 12, w: 38, h: 20, dir: "UP", trigDist: 72, rise: 0, active: false },
-      { x: 478, y: FLOOR_Y - 56, w: 20, h: 32, dir: "LEFT", trigDist: 64, rise: 0, active: false },
-      { x: 656, y: FLOOR_Y, w: 38, h: 20, dir: "UP", trigDist: 74, rise: 0, active: false }
-    );
+    startPlat = makeChunk(0, FLOOR_Y, 118, 46, { isGround: true }); midPlat = makeChunk(345, FLOOR_Y - 12, 96, 58, { isGround: true }); exitPlat = makeChunk(625, FLOOR_Y, 175, 46, { isGround: true });
+    plats.push(startPlat, makeChunk(118, FLOOR_Y, 82, 46, { isGround: true, fakeFloor: true, breakDelay: 12, respawnDelay: 125, splitDx: -1.1 }), makeChunk(200, FLOOR_Y, 88, 46, { isGround: true, fakeFloor: true, breakDelay: 10, respawnDelay: 125, splitDx: 1.4 }), midPlat, makeChunk(478, FLOOR_Y - 82, 26, 82, { isGround: true, solidBlock: true }), makeChunk(504, FLOOR_Y - 22, 92, 24, { fakeFloor: true, breakDelay: 11, respawnDelay: 125, splitDx: 1.2 }), exitPlat);
+    hiddenSpikes.push({ x: 145, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 70, rise: 0, active: false }, { x: 374, y: FLOOR_Y - 12, w: 38, h: 20, dir: "UP", trigDist: 72, rise: 0, active: false }, { x: 478, y: FLOOR_Y - 56, w: 20, h: 32, dir: "LEFT", trigDist: 64, rise: 0, active: false }, { x: 656, y: FLOOR_Y, w: 38, h: 20, dir: "UP", trigDist: 74, rise: 0, active: false });
     door = makeDoor(738, FLOOR_Y - 52, []);
   } else if (lvl === 22) {
-    // Existing: Accel Saws + Ceiling Crushes | Added: Disappearing Floor Gap + Squeezed Ceiling-to-Floor Crushers + Narrow Saw Path + Tight Jump
-    startPlat = makeChunk(0, FLOOR_Y, 278, 46, { isGround: true });
-    const disGap = makeChunk(278, FLOOR_Y, 92, 46, { isGround: true, fakeFloor: true, breakDelay: 12, respawnDelay: 125 });
-    const midDeck = makeChunk(370, FLOOR_Y, 130, 46, { isGround: true });
-    const tinyStep = makeChunk(536, FLOOR_Y - 16, 54, 24, { isGround: true });
-    exitPlat = makeChunk(624, FLOOR_Y, 176, 46, { isGround: true });
-    plats.push(startPlat, disGap, midDeck, tinyStep, exitPlat);
-    // Squeezed Ceiling-to-Floor Crusher Pair!
-    crushers.push(
-      makeCrusher(134, CEIL_Y, 74, 42, 184, "DOWN"),
-      makeCrusher(134, H - 14, 74, 42, 198, "UP"),
-      makeCrusher(640, CEIL_Y, 64, 42, FLOOR_Y, "DOWN")
-    );
+    plats.push(makeChunk(0, FLOOR_Y, 278, 46, { isGround: true }), makeChunk(278, FLOOR_Y, 92, 46, { isGround: true, fakeFloor: true, breakDelay: 12, respawnDelay: 125 }), makeChunk(370, FLOOR_Y, 130, 46, { isGround: true }), makeChunk(536, FLOOR_Y - 16, 54, 24, { isGround: true }), makeChunk(624, FLOOR_Y, 176, 46, { isGround: true }));
+    crushers.push(makeCrusher(134, CEIL_Y, 74, 42, 184, "DOWN"), makeCrusher(134, H - 14, 74, 42, 198, "UP"), makeCrusher(640, CEIL_Y, 64, 42, FLOOR_Y, "DOWN"));
     accelSaws.push(makeAccelSaw(444, FLOOR_Y - 14, 13, -1, 9.2));
     haz.push(makeSawH(560, FLOOR_Y - 62, 11, 3.6, 498, 634));
     hiddenSpikes.push({ x: 398, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 70, rise: 0, active: false });
     door = makeDoor(744, FLOOR_Y - 52, []);
   } else if (lvl === 23) {
-    // Existing: Over-Charged Springs + Running Exit Door | Added: Fake Door + Shifting Portal + Mid-Air Saw + Rapid Near-Exit Spike Ambush
-    startPlat = makeChunk(0, FLOOR_Y, 172, 46, { isGround: true });
-    const wall = makeChunk(202, FLOOR_Y - 122, 40, 168, { isGround: true, solidBlock: true });
-    midPlat = makeChunk(242, FLOOR_Y - 106, 176, 26, { isGround: true });
-    exitPlat = makeChunk(555, FLOOR_Y - 68, 245, 114, { isGround: true });
-    plats.push(startPlat, wall, midPlat, exitPlat);
+    plats.push(makeChunk(0, FLOOR_Y, 172, 46, { isGround: true }), makeChunk(202, FLOOR_Y - 122, 40, 168, { isGround: true, solidBlock: true }), makeChunk(242, FLOOR_Y - 106, 176, 26, { isGround: true }), makeChunk(555, FLOOR_Y - 68, 245, 114, { isGround: true }));
     springs.push(makeSpring(122, FLOOR_Y - 12, -15.4), makeSpring(376, FLOOR_Y - 106 - 12, -15.0));
     staticSpikes.push(makeSpike(108, CEIL_Y, 112, 22, "DOWN"), makeSpike(362, CEIL_Y, 136, 22, "DOWN"));
     fakeDoors.push({ x: 294, y: FLOOR_Y - 106 - 52, w: 34, h: 52, popped: false, lethal: true });
     portals.push({ entryX: 486, entryY: 162, origX: 486, exitX: 578, exitY: FLOOR_Y - 104, r: 17, shiftDone: false, shiftDx: -26, angle: 0 });
-    haz.push(makeSawV(482, 190, 11, 3.2, 92, 275)); // mid-air arc blocker
+    haz.push(makeSawV(482, 190, 11, 3.2, 92, 275));
     exitAmbush = { trigX: 642, fired: false, kind: "spike", spike: { x: 668, y: FLOOR_Y - 68, w: 36, h: 20, dir: "UP", trigDist: 10, rise: 0, active: false } };
     door = makeDoor(610, FLOOR_Y - 68 - 52, [{ x: 742, y: FLOOR_Y - 68 - 52 }, { x: 526, y: FLOOR_Y - 26, autoNext: true }, { x: 746, y: FLOOR_Y - 68 - 52 }]);
   } else if (lvl === 24) {
-    // Existing: Ice Momentum + Mid-Jump Flip | Added: Disappearing Floor Gap + Blind Wide Jump + Precision Small Ledges + Moving Saw
-    startPlat = makeChunk(0, FLOOR_Y, 96, 46, { isGround: true });
-    const ice1 = makeChunk(96, FLOOR_Y, 162, 46, { isGround: true, icy: true });
-    const disBridge = makeChunk(258, FLOOR_Y, 54, 46, { isGround: true, fakeFloor: true, breakDelay: 10, respawnDelay: 125 });
-    const smallLedge1 = makeChunk(392, FLOOR_Y - 24, 56, 24, { isGround: true, icy: true });
-    const smallLedge2 = makeChunk(518, FLOOR_Y - 38, 58, 24, { isGround: true, icy: true });
-    exitPlat = makeChunk(636, FLOOR_Y - 20, 164, 66, { isGround: true, icy: true });
-    plats.push(startPlat, ice1, disBridge, smallLedge1, smallLedge2, exitPlat);
+    plats.push(makeChunk(0, FLOOR_Y, 96, 46, { isGround: true }), makeChunk(96, FLOOR_Y, 162, 46, { isGround: true, icy: true }), makeChunk(258, FLOOR_Y, 54, 46, { isGround: true, fakeFloor: true, breakDelay: 10, respawnDelay: 125 }), makeChunk(392, FLOOR_Y - 24, 56, 24, { isGround: true, icy: true }), makeChunk(518, FLOOR_Y - 38, 58, 24, { isGround: true, icy: true }), makeChunk(636, FLOOR_Y - 20, 164, 66, { isGround: true, icy: true }));
     flipZones.push({ x: 326, y: 145, w: 46, h: 170, fired: false });
-    hiddenSpikes.push(
-      { x: 404, y: FLOOR_Y - 24, w: 30, h: 20, dir: "UP", trigDist: 62, rise: 0, active: false },
-      { x: 668, y: FLOOR_Y - 20, w: 34, h: 20, dir: "UP", trigDist: 68, rise: 0, active: false }
-    );
+    hiddenSpikes.push({ x: 404, y: FLOOR_Y - 24, w: 30, h: 20, dir: "UP", trigDist: 62, rise: 0, active: false }, { x: 668, y: FLOOR_Y - 20, w: 34, h: 20, dir: "UP", trigDist: 68, rise: 0, active: false });
     haz.push(makeSawH(500, FLOOR_Y - 90, 11, 3.8, 360, 620));
     door = makeDoor(744, FLOOR_Y - 20 - 52, []);
   } else if (lvl === 25) {
-    // Existing: Sudden Gravity Flips + Hitbox Shift | Added: Shifting Corridor Wall + Narrow Spike Corridor (Above & Below) + Multi-Tier + Portal
-    startPlat = makeChunk(0, FLOOR_Y, 178, 46, { isGround: true });
-    const ceilRun = makeChunk(104, CEIL_Y, 376, 18, { isGround: true });
-    const lowBridge = makeChunk(415, FLOOR_Y, 385, 46, { isGround: true });
-    const lowTunnelBeam = makeChunk(578, FLOOR_Y - 46, 94, 20, { isGround: true, solidBlock: true });
-    plats.push(startPlat, ceilRun, lowBridge, lowTunnelBeam);
+    plats.push(makeChunk(0, FLOOR_Y, 178, 46, { isGround: true }), makeChunk(104, CEIL_Y, 376, 18, { isGround: true }), makeChunk(415, FLOOR_Y, 385, 46, { isGround: true }), makeChunk(578, FLOOR_Y - 46, 94, 20, { isGround: true, solidBlock: true }));
     shiftWalls.push(makeShiftWall(328, CEIL_Y + 18, CEIL_Y + 92, 24, 72, 246, 3.4));
-    gravZones.push(
-      { x: 130, y: FLOOR_Y - 82, w: 42, h: 82, targetGrav: -1, cd: 0, subtle: true },
-      { x: 428, y: CEIL_Y + 18, w: 48, h: 84, targetGrav: 1, cd: 0, subtle: true }
-    );
-    staticSpikes.push(
-      makeSpike(248, CEIL_Y + 18, 44, 18, "DOWN"),
-      makeSpike(578, FLOOR_Y - 46 - 18, 94, 18, "UP"),
-      makeSpike(602, FLOOR_Y - 26, 46, 12, "DOWN") // narrow ceiling teeth inside low tunnel!
-    );
-    sizeZones.push(
-      { x: 184, y: CEIL_Y + 18, w: 38, h: 74, targetScale: 1.34, label: "GIANT" },
-      { x: 500, y: FLOOR_Y - 76, w: 38, h: 76, targetScale: 0.62, label: "TINY" }
-    );
+    gravZones.push({ x: 130, y: FLOOR_Y - 82, w: 42, h: 82, targetGrav: -1, cd: 0, subtle: true }, { x: 428, y: CEIL_Y + 18, w: 48, h: 84, targetGrav: 1, cd: 0, subtle: true });
+    staticSpikes.push(makeSpike(248, CEIL_Y + 18, 44, 18, "DOWN"), makeSpike(578, FLOOR_Y - 46 - 18, 94, 18, "UP"), makeSpike(602, FLOOR_Y - 26, 46, 12, "DOWN"));
+    sizeZones.push({ x: 184, y: CEIL_Y + 18, w: 38, h: 74, targetScale: 1.34, label: "GIANT" }, { x: 500, y: FLOOR_Y - 76, w: 38, h: 76, targetScale: 0.62, label: "TINY" });
     portals.push({ entryX: 382, entryY: CEIL_Y + 46, origX: 382, exitX: 454, exitY: CEIL_Y + 46, r: 16, shiftDone: false, shiftDx: -22, angle: 0 });
     haz.push(makeSawH(335, 195, 12, 4.0, 175, 515));
     door = makeDoor(744, FLOOR_Y - 52, []);
   } else if (lvl === 26) {
-    // Existing: Clone Doors + Proximity Spikes | Added: Multi-Tier Back-and-Forth Gauntlet + Double-Back Trap Route + Fake Door + Mid-Air Saw
-    const b1 = makeChunk(0, FLOOR_Y, 224, 46, { isGround: true });
-    const b2 = makeChunk(296, FLOOR_Y, 214, 46, { isGround: true });
-    const b3 = makeChunk(582, FLOOR_Y, 218, 46, { isGround: true });
-    const t1 = makeChunk(0, 172, 238, 22, { isGround: true });
-    const t2 = makeChunk(310, 172, 200, 22, { isGround: true });
-    const t3 = makeChunk(582, 172, 218, 22, { isGround: true });
-    plats.push(b1, b2, b3, t1, t2, t3);
-    spawn = { x: 34, y: FLOOR_Y - BASE_H - 2 };
-    cloneSpawn = { x: 34, y: 172 - BASE_H - 2 };
-    cloneDoor = { x: 738, y: 172 - 52, w: 34, h: 52 };
-    // Must hit right-side button, double back to mid button (dodging decoy & mid-air saw), then push to exit!
+    plats.push(makeChunk(0, FLOOR_Y, 224, 46, { isGround: true }), makeChunk(296, FLOOR_Y, 214, 46, { isGround: true }), makeChunk(582, FLOOR_Y, 218, 46, { isGround: true }), makeChunk(0, 172, 238, 22, { isGround: true }), makeChunk(310, 172, 200, 22, { isGround: true }), makeChunk(582, 172, 218, 22, { isGround: true }));
+    spawn = { x: 34, y: FLOOR_Y - BASE_H - 2 }; cloneSpawn = { x: 34, y: 172 - BASE_H - 2 }; cloneDoor = { x: 738, y: 172 - 52, w: 34, h: 52 };
     buttons.push(makeButton(642, FLOOR_Y - 12, { label: "1ST" }), makeButton(378, FLOOR_Y - 12, { label: "2ND" }));
     fakeDoors.push({ x: 446, y: FLOOR_Y - 52, w: 34, h: 52, popped: false, lethal: true });
     haz.push(makeSawH(400, 240, 11, 3.8, 250, 560));
-    hiddenSpikes.push(
-      { x: 140, y: FLOOR_Y, w: 36, h: 20, dir: "UP", trigDist: 72, rise: 0, active: false },
-      { x: 392, y: 172, w: 36, h: 20, dir: "UP", trigDist: 72, rise: 0, active: false },
-      { x: 690, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 72, rise: 0, active: false }
-    );
+    hiddenSpikes.push({ x: 140, y: FLOOR_Y, w: 36, h: 20, dir: "UP", trigDist: 72, rise: 0, active: false }, { x: 392, y: 172, w: 36, h: 20, dir: "UP", trigDist: 72, rise: 0, active: false }, { x: 690, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 72, rise: 0, active: false });
     door = makeDoor(738, FLOOR_Y - 52, []);
   } else if (lvl === 27) {
-    // Existing: Jetpack Fuel & Drift + Accelerating Saws | Added: Narrow Spikes Above & Below + Precision Refuel Ledges + Mid-Air Saw + Rapid Exit Saw
     jetpack = true;
-    startPlat = makeChunk(0, FLOOR_Y, 116, 46, { isGround: true });
-    const refuel1 = makeChunk(276, 252, 52, 22, { isGround: true });
-    const refuel2 = makeChunk(474, 224, 50, 22, { isGround: true });
-    exitPlat = makeChunk(676, FLOOR_Y - 36, 124, 82, { isGround: true });
-    plats.push(startPlat, refuel1, refuel2, exitPlat);
-    staticSpikes.push(
-      makeSpike(135, CEIL_Y, 195, 24, "DOWN"),
-      makeSpike(410, CEIL_Y, 240, 24, "DOWN"),
-      makeSpike(155, H - 22, 480, 22, "UP")
-    );
+    plats.push(makeChunk(0, FLOOR_Y, 116, 46, { isGround: true }), makeChunk(276, 252, 52, 22, { isGround: true }), makeChunk(474, 224, 50, 22, { isGround: true }), makeChunk(676, FLOOR_Y - 36, 124, 82, { isGround: true }));
+    staticSpikes.push(makeSpike(135, CEIL_Y, 195, 24, "DOWN"), makeSpike(410, CEIL_Y, 240, 24, "DOWN"), makeSpike(155, H - 22, 480, 22, "UP"));
     accelSaws.push(makeAccelSaw(220, 210, 12, -1, 8.8), makeAccelSaw(570, 175, 12, -1, 9.4));
     haz.push(makeSawV(394, 175, 11, 3.2, 82, 275));
     exitAmbush = { trigX: 604, fired: false, kind: "saw", saw: makeAccelSaw(765, FLOOR_Y - 54, 12, -1, 10.0) };
     door = makeDoor(740, FLOOR_Y - 36 - 52, []);
   } else if (lvl === 28) {
-    // Existing: Glitch Fake-Crash + Delayed Collapses | Added: Shifting Corridor Wall + Teleporting Portal + Squeezed Crusher + Blind Glitch Jump + Small Ledges
-    startPlat = makeChunk(0, FLOOR_Y, 106, 46, { isGround: true });
-    const tinySafe = makeChunk(386, FLOOR_Y - 14, 54, 24, { isGround: true });
-    exitPlat = makeChunk(664, FLOOR_Y - 22, 136, 68, { isGround: true });
-    plats.push(
-      startPlat,
-      makeChunk(134, FLOOR_Y - 10, 82, 24, { fakeFloor: true, breakDelay: 12, respawnDelay: 130, splitDx: -0.9 }),
-      makeChunk(256, FLOOR_Y - 24, 86, 24, { fakeFloor: true, breakDelay: 11, respawnDelay: 130, splitDx: 1.0 }),
-      tinySafe,
-      makeChunk(494, FLOOR_Y - 22, 82, 24, { disappear: true, cycleLen: 134, solidLen: 84, stepPhase: 12 }),
-      exitPlat
-    );
+    plats.push(makeChunk(0, FLOOR_Y, 106, 46, { isGround: true }), makeChunk(134, FLOOR_Y - 10, 82, 24, { fakeFloor: true, breakDelay: 12, respawnDelay: 130, splitDx: -0.9 }), makeChunk(256, FLOOR_Y - 24, 86, 24, { fakeFloor: true, breakDelay: 11, respawnDelay: 130, splitDx: 1.0 }), makeChunk(386, FLOOR_Y - 14, 54, 24, { isGround: true }), makeChunk(494, FLOOR_Y - 22, 82, 24, { disappear: true, cycleLen: 134, solidLen: 84, stepPhase: 12 }), makeChunk(664, FLOOR_Y - 22, 136, 68, { isGround: true }));
     shiftWalls.push(makeShiftWall(462, CEIL_Y, 190, 22, 92, 355, 3.8));
     crushers.push(makeCrusher(590, CEIL_Y, 54, 40, FLOOR_Y - 22, "DOWN"));
     portals.push({ entryX: 412, entryY: FLOOR_Y - 46, origX: 412, exitX: 526, exitY: FLOOR_Y - 56, r: 16, shiftDone: false, shiftDx: -20, angle: 0 });
@@ -332,142 +351,26 @@ function buildStage(idx) {
     haz.push(makeSawH(400, 180, 12, 4.5, 165, 635));
     door = makeDoor(740, FLOOR_Y - 22 - 52, []);
   } else if (lvl === 29) {
-    // Existing: Auto-Runner + Over-Charged Springs + Ice | Added: High-Speed 4.35 + Disappearing Gap + Mid-Air Arc Saw + Narrow Spike Corridor + Rapid Exit Spike
     autoRunner = true; autoSpeed = 4.35;
-    startPlat = makeChunk(0, FLOOR_Y, 146, 46, { isGround: true });
-    const p2 = makeChunk(210, FLOOR_Y, 152, 46, { isGround: true, icy: true, fakeFloor: true, breakDelay: 38, respawnDelay: 120 });
-    const hurdle = makeChunk(398, FLOOR_Y - 82, 28, 128, { isGround: true, solidBlock: true });
-    const p3 = makeChunk(458, FLOOR_Y - 46, 120, 24, { breakable: true, stairDir: "H", breakDelay: 18, respawnDelay: 125 });
-    exitPlat = makeChunk(634, FLOOR_Y - 46, 166, 92, { isGround: true });
-    plats.push(startPlat, p2, hurdle, p3, exitPlat);
+    plats.push(makeChunk(0, FLOOR_Y, 146, 46, { isGround: true }), makeChunk(210, FLOOR_Y, 152, 46, { isGround: true, icy: true, fakeFloor: true, breakDelay: 38, respawnDelay: 120 }), makeChunk(398, FLOOR_Y - 82, 28, 128, { isGround: true, solidBlock: true }), makeChunk(458, FLOOR_Y - 46, 120, 24, { breakable: true, stairDir: "H", breakDelay: 18, respawnDelay: 125 }), makeChunk(634, FLOOR_Y - 46, 166, 92, { isGround: true }));
     springs.push(makeSpring(320, FLOOR_Y - 12, -14.8));
-    staticSpikes.push(
-      makeSpike(362, CEIL_Y, 102, 22, "DOWN"),
-      makeSpike(398, FLOOR_Y - 82 - 18, 28, 18, "UP"),
-      makeSpike(478, CEIL_Y + 95, 96, 18, "DOWN") // narrow ceiling spikes over p3!
-    );
+    staticSpikes.push(makeSpike(362, CEIL_Y, 102, 22, "DOWN"), makeSpike(398, FLOOR_Y - 82 - 18, 28, 18, "UP"), makeSpike(478, CEIL_Y + 95, 96, 18, "DOWN"));
     haz.push(makeSawV(606, 195, 11, 3.6, 118, 265));
     exitAmbush = { trigX: 646, fired: false, kind: "spike", spike: { x: 688, y: FLOOR_Y - 46, w: 34, h: 20, dir: "UP", trigDist: 10, rise: 0, active: false } };
     door = makeDoor(750, FLOOR_Y - 46 - 52, []);
   } else if (lvl === 30) {
-    // FINAL BOSS GAUNTLET (HARDEST LAST): Every top challenge combined in clean 3-second segments, zero checkpoints!
-    startPlat = makeChunk(0, FLOOR_Y, 96, 46, { isGround: true });
-    const midRun = makeChunk(174, FLOOR_Y, 186, 46, { isGround: true });
-    const flipDeck = makeChunk(414, FLOOR_Y - 12, 156, 58, { isGround: true, icy: true });
-    exitPlat = makeChunk(596, FLOOR_Y - 68, 204, 114, { isGround: true });
-    plats.push(
-      startPlat,
-      makeChunk(96, FLOOR_Y, 78, 46, { isGround: true, fakeFloor: true, breakDelay: 11, respawnDelay: 130, splitDx: 0.9 }),
-      midRun, flipDeck, exitPlat
-    );
-    // Squeezed Ceiling-to-Floor Crushers + Final Gauntlet Crusher right before the exit!
-    crushers.push(
-      makeCrusher(224, CEIL_Y, 64, 42, 182, "DOWN"),
-      makeCrusher(224, H - 14, 64, 42, 198, "UP"),
-      makeCrusher(668, CEIL_Y, 54, 40, FLOOR_Y - 68, "DOWN")
-    );
+    plats.push(makeChunk(0, FLOOR_Y, 96, 46, { isGround: true }), makeChunk(96, FLOOR_Y, 78, 46, { isGround: true, fakeFloor: true, breakDelay: 11, respawnDelay: 130, splitDx: 0.9 }), makeChunk(174, FLOOR_Y, 186, 46, { isGround: true }), makeChunk(414, FLOOR_Y - 12, 156, 58, { isGround: true, icy: true }), makeChunk(596, FLOOR_Y - 68, 204, 114, { isGround: true }));
+    crushers.push(makeCrusher(224, CEIL_Y, 64, 42, 182, "DOWN"), makeCrusher(224, H - 14, 64, 42, 198, "UP"), makeCrusher(668, CEIL_Y, 54, 40, FLOOR_Y - 68, "DOWN"));
     shiftWalls.push(makeShiftWall(320, CEIL_Y, 210, 20, 62, 240, 3.6));
     flipZones.push({ x: 368, y: 145, w: 40, h: 170, fired: false });
-    haz.push(makeSawV(388, 175, 11, 3.5, 95, 275)); // mid-air arc blocker
+    haz.push(makeSawV(388, 175, 11, 3.5, 95, 275));
     accelSaws.push(makeAccelSaw(496, FLOOR_Y - 26, 12, -1, 9.6));
     glitchZones.push({ x: 526, y: 100, w: 36, h: 220, fired: false });
     springs.push(makeSpring(530, FLOOR_Y - 12 - 12, -14.4));
     staticSpikes.push(makeSpike(430, CEIL_Y, 160, 22, "DOWN"));
     fakeDoors.push({ x: 618, y: FLOOR_Y - 68 - 52, w: 34, h: 52, popped: false, lethal: true });
     exitAmbush = { trigX: 658, fired: false, kind: "saw", saw: makeAccelSaw(782, FLOOR_Y - 82, 11, -1, 10.2) };
-    door = makeDoor(716, FLOOR_Y - 68 - 52, [
-      { x: 754, y: FLOOR_Y - 68 - 52 },
-      { x: 576, y: FLOOR_Y - 26, autoNext: true },
-      { x: 754, y: FLOOR_Y - 68 - 52 }
-    ]);
-  } else {
-    // ================= EASY (1-9) & NORMAL (16-20) PRESERVED =================
-    let breakDelay = 24, bw = 92, spd = 2.6, respawnDelay = 155, moveAmp = 0, moveSpd = 0, fakeDelay = 15, bombFuse = 30, spikeTrig = 78, cycleLen = 160, solidLen = 104;
-    if (lvl <= 9) {
-      const t = Math.max(0, (lvl - 1) / 9);
-      breakDelay = Math.round(24 - t * 8); bw = Math.round(96 - t * 14); spd = 2.5 + t * 1.1; fakeDelay = Math.round(18 - t * 5); bombFuse = Math.round(34 - t * 6); spikeTrig = 72;
-    } else {
-      const t = (lvl - 11) / 9;
-      breakDelay = Math.round(15 - t * 5); bw = Math.round(80 - t * 8); spd = 3.7 + t * 1.1; respawnDelay = 170; moveAmp = 16 + Math.round(t * 10); moveSpd = 0.032 + t * 0.016; fakeDelay = Math.round(12 - t * 4); bombFuse = Math.round(26 - t * 5); spikeTrig = 84; cycleLen = 142; solidLen = 88;
-    }
-
-    if (lvl === 1) {
-      startPlat = makeChunk(0, FLOOR_Y, 250, 46, { isGround: true });
-      exitPlat = makeChunk(342, FLOOR_Y, W - 342, 46, { isGround: true });
-      plats.push(startPlat, makeChunk(250, FLOOR_Y, 92, 46, { isGround: true, fakeFloor: true, breakDelay: 18, respawnDelay: 130 }), exitPlat);
-      door = makeDoor(590, FLOOR_Y - 52, [{ x: 718, y: FLOOR_Y - 52 }]);
-    } else if (lvl === 2) {
-      startPlat = makeChunk(0, FLOOR_Y, W, 46, { isGround: true });
-      midPlat = makeChunk(295, FLOOR_Y - 56, 150, 24);
-      plats.push(startPlat, midPlat);
-      door = makeDoor(718, FLOOR_Y - 52, []);
-      fakeDoors.push({ x: 353, y: FLOOR_Y - 56 - 52, w: 34, h: 52, popped: false, lethal: false });
-      hiddenSpikes.push({ x: 196, y: FLOOR_Y, w: 38, h: 20, dir: "UP", trigDist: 76, rise: 0, active: false }, { x: 545, y: FLOOR_Y, w: 38, h: 20, dir: "UP", trigDist: 76, rise: 0, active: false });
-    } else if (lvl === 3) {
-      startPlat = makeChunk(0, FLOOR_Y, 108, 46, { isGround: true }); exitPlat = makeChunk(W - 148, FLOOR_Y, 148, 46, { isGround: true });
-      plats.push(startPlat, makeChunk(140, FLOOR_Y - 16, bw, 24, { disappear: true, cycleLen, solidLen, stepPhase: 0 }), makeChunk(268, FLOOR_Y - 36, bw, 24, { fakeFloor: true, breakDelay: fakeDelay, respawnDelay }), makeChunk(398, FLOOR_Y - 18, bw, 24, { disappear: true, cycleLen, solidLen, stepPhase: 78, moveAmp: 14, moveSpd: 0.025, phase: 0.5 }), makeChunk(528, FLOOR_Y - 36, 86, 24, { breakable: true, stairDir: "H", breakDelay, respawnDelay }), exitPlat);
-    } else if (lvl === 4) {
-      const exitY = FLOOR_Y - 190;
-      startPlat = makeChunk(0, FLOOR_Y, 134, 46, { isGround: true }); exitPlat = makeChunk(W - 210, exitY, 210, 26, { isGround: true });
-      plats.push(startPlat, makeChunk(174, FLOOR_Y - 48, bw, 24, { disappear: true, cycleLen, solidLen, stepPhase: 0 }), makeChunk(330, FLOOR_Y - 98, bw, 24, { breakable: true, stairDir: "V", breakDelay, respawnDelay }), makeChunk(188, FLOOR_Y - 146, bw, 24, { disappear: true, cycleLen, solidLen, stepPhase: 68 }), makeChunk(370, exitY, bw, 24, { breakable: true, stairDir: "V", breakDelay, respawnDelay }), exitPlat);
-      door = makeDoor(W - 64, exitY - 52, []);
-      hiddenSpikes.push({ x: W - 165, y: exitY, w: 36, h: 20, dir: "UP", trigDist: 76, rise: 0, active: false }, { x: 74, y: FLOOR_Y, w: 34, h: 20, dir: "UP", trigDist: 62, rise: 0, active: false });
-    } else if (lvl === 5) {
-      const exitY = FLOOR_Y - 188;
-      startPlat = makeChunk(0, FLOOR_Y, 96, 46, { isGround: true }); midPlat = makeChunk(386, FLOOR_Y - 30, 90, 26, { isGround: true }); exitPlat = makeChunk(W - 126, exitY, 126, 26, { isGround: true });
-      plats.push(startPlat, makeChunk(122, FLOOR_Y - 16, bw, 24, { fakeFloor: true, breakDelay: fakeDelay, respawnDelay }), makeChunk(256, FLOOR_Y - 30, bw, 24, { breakable: true, stairDir: "H", breakDelay, respawnDelay }), midPlat, makeChunk(508, FLOOR_Y - 80, bw, 24, { breakable: true, stairDir: "V", breakDelay, respawnDelay }), makeChunk(380, FLOOR_Y - 134, bw, 24, { breakable: true, stairDir: "V", breakDelay, respawnDelay }), makeChunk(524, exitY, bw, 24, { breakable: true, stairDir: "V", breakDelay, respawnDelay }), exitPlat);
-      door = makeDoor(W - 60, exitY - 52, []);
-      spikeBalls.push({ anchorX: 430, anchorY: 16, len: 185, angle: 0, amp: 0.72, spd: 0.04, r: 12, x: 430, y: 201 });
-    } else if (has("CRATE_PUSH")) {
-      const exitY = FLOOR_Y - 118;
-      startPlat = makeChunk(0, FLOOR_Y, 560, 46, { isGround: true }); exitPlat = makeChunk(560, exitY, 240, 164, { isGround: true });
-      plats.push(startPlat, exitPlat); pushBlocks.push(makePushBlock(302, FLOOR_Y - 30, 30));
-      door = makeDoor(718, exitY - 52, []);
-      haz.push(makeSawV(415, 220, 11, spd * 0.58, 128, FLOOR_Y - 14), makeSawH(495, exitY - 14, 11, spd * 0.85, 575, 700));
-      if (has("SIZE_SHIFT")) sizeZones.push({ x: 196, y: FLOOR_Y - 72, w: 36, h: 72, targetScale: 0.65, label: "TINY" });
-    } else if (has("GRAVITY_FLIP")) {
-      startPlat = makeChunk(0, FLOOR_Y, 195, 46, { isGround: true });
-      const ceilL = makeChunk(110, CEIL_Y, 260, 18, { isGround: true }), ceilR = makeChunk(494, CEIL_Y, 186, 18, { isGround: true });
-      const midCeil = has("FAKE_FLOOR") ? makeChunk(392, CEIL_Y, 84, 18, { fakeFloor: true, breakDelay: fakeDelay, respawnDelay }) : makeChunk(392, CEIL_Y, bw, 18, { breakable: true, stairDir: "H", breakDelay, respawnDelay });
-      exitPlat = makeChunk(506, FLOOR_Y, W - 506, 46, { isGround: true });
-      plats.push(startPlat, ceilL, midCeil, ceilR, exitPlat);
-      gravZones.push({ x: 136, y: FLOOR_Y - 82, w: 46, h: 82, targetGrav: -1, cd: 0 }, { x: 540, y: CEIL_Y + 18, w: 50, h: 78, targetGrav: 1, cd: 0 });
-      haz.push(makeSawH(440, 190, 12, spd * 0.9, 140, W - 150));
-      door = makeDoor(665, FLOOR_Y - 52, []);
-      if (has("TIMED_SPIKEBALL")) spikeBalls.push({ anchorX: 330, anchorY: CEIL_Y + 18, len: 88, angle: 0, amp: 0.78, spd: 0.044, r: 12, x: 330, y: 140 });
-    } else {
-      const pattern = idx % 4, ampA = (lvl >= 11) ? moveAmp : 0, spdA = (lvl >= 11) ? moveSpd : 0, useDis = has("DISAPPEARING_STEP");
-      if (pattern === 0 || has("BUTTON_GAUNTLET")) {
-        startPlat = makeChunk(0, FLOOR_Y, 128, 46, { isGround: true }); midPlat = makeChunk(356, FLOOR_Y - 68, 126, 26, { isGround: true }); exitPlat = makeChunk(W - 210, FLOOR_Y - 96, 210, 28, { isGround: true });
-        plats.push(startPlat, useDis ? makeChunk(158, FLOOR_Y - 26, bw, 24, { disappear: true, cycleLen, solidLen, stepPhase: 0, moveAmp: 12, moveSpd: 0.028, phase: 0 }) : makeChunk(158, FLOOR_Y - 26, bw, 24, { breakable: true, stairDir: "H", breakDelay, respawnDelay }), makeChunk(264, FLOOR_Y - 52, 74, 24, { breakable: true, stairDir: "H", breakDelay, respawnDelay }), midPlat, useDis ? makeChunk(498, FLOOR_Y - 90, bw, 24, { disappear: true, cycleLen, solidLen, stepPhase: 62, moveAmp: ampA * 0.6, moveSpd: spdA, phase: 0.4 }) : makeChunk(498, FLOOR_Y - 90, bw, 24, { breakable: true, stairDir: "H", breakDelay, respawnDelay, moveAmp: ampA * 0.65, moveSpd: spdA, phase: 0.4 }), exitPlat);
-        door = makeDoor(W - 68, FLOOR_Y - 96 - 52, []); haz.push(makeSawH(380, FLOOR_Y - 122, 12, spd, 140, W - 150));
-      } else if (pattern === 1) {
-        flowDir = "LEFT"; const exitY = FLOOR_Y - 168;
-        startPlat = makeChunk(W - 124, FLOOR_Y, 124, 46, { isGround: true }); spawn = { x: W - 66, y: FLOOR_Y - BASE_H - 2 }; midPlat = makeChunk(326, FLOOR_Y - 82, 134, 26, { isGround: true }); exitPlat = makeChunk(0, exitY, 200, 26, { isGround: true });
-        plats.push(startPlat, makeChunk(576, FLOOR_Y - 28, bw, 24, { breakable: true, stairDir: "H", breakDelay, respawnDelay }), useDis ? makeChunk(470, FLOOR_Y - 56, 86, 24, { disappear: true, cycleLen, solidLen, stepPhase: 36 }) : makeChunk(470, FLOOR_Y - 56, 86, 24, { breakable: true, stairDir: "H", breakDelay, respawnDelay }), midPlat, makeChunk(220, FLOOR_Y - 128, bw, 24, { breakable: true, stairDir: "V", breakDelay, respawnDelay }), exitPlat);
-        door = makeDoor(32, exitY - 52, []); haz.push(makeSawH(400, FLOOR_Y - 135, 12, -spd, 140, W - 140));
-      } else if (pattern === 2) {
-        const exitY = FLOOR_Y - 190;
-        startPlat = makeChunk(0, FLOOR_Y, 128, 46, { isGround: true }); midPlat = makeChunk(276, FLOOR_Y - 110, 128, 26, { isGround: true }); exitPlat = makeChunk(W - 210, exitY, 210, 26, { isGround: true });
-        plats.push(startPlat, makeChunk(154, FLOOR_Y - 52, bw, 24, { breakable: true, stairDir: "V", breakDelay, respawnDelay }), midPlat, makeChunk(206, FLOOR_Y - 160, bw, 24, { breakable: true, stairDir: "V", breakDelay, respawnDelay }), makeChunk(420, exitY, 146, 24, { breakable: true, stairDir: "H", breakDelay, respawnDelay }), exitPlat);
-        door = makeDoor(W - 64, exitY - 52, []); haz.push(makeSawH(450, FLOOR_Y - 148, 12, spd, 180, W - 160));
-      } else {
-        const startY = 128;
-        startPlat = makeChunk(0, startY, 122, 26, { isGround: true }); spawn = { x: 32, y: startY - BASE_H - 2 }; midPlat = makeChunk(310, startY + 90, 132, 26, { isGround: true }); exitPlat = makeChunk(W - 208, FLOOR_Y, 208, 46, { isGround: true });
-        plats.push(startPlat, useDis ? makeChunk(166, startY + 42, bw, 24, { disappear: true, cycleLen, solidLen, stepPhase: 18, moveAmp: ampA * 0.55, moveSpd: spdA, phase: 0.3 }) : makeChunk(166, startY + 42, bw, 24, { breakable: true, stairDir: "H", breakDelay, respawnDelay, moveAmp: ampA * 0.6, moveSpd: spdA, phase: 0.3 }), midPlat, makeChunk(472, FLOOR_Y - 40, bw, 24, { breakable: true, stairDir: "V", breakDelay, respawnDelay, moveAmp: ampA * 0.6, moveSpd: spdA, phase: 1.9 }), exitPlat);
-        door = makeDoor(W - 64, FLOOR_Y - 52, []); haz.push(makeSawH(420, FLOOR_Y - 82, 12, spd, 150, W - 150));
-      }
-      if (has("MOVING_DOOR") && exitPlat) door = makeDoor(clampDoorX(exitPlat, flowDir === "RIGHT" ? exitPlat.x + 42 : exitPlat.x + exitPlat.w - 60), exitPlat.y - 52, [{ x: clampDoorX(exitPlat, flowDir === "RIGHT" ? exitPlat.x + exitPlat.w - 50 : exitPlat.x + 18), y: exitPlat.y - 52 }, { x: clampDoorX(exitPlat, flowDir === "RIGHT" ? exitPlat.x + 24 : exitPlat.x + exitPlat.w - 50), y: exitPlat.y - 52 }]);
-      if (has("FAKE_DOOR") && midPlat) fakeDoors.push({ x: Math.round(midPlat.x + midPlat.w / 2 - 17), y: midPlat.y - 52, w: 34, h: 52, popped: false, lethal: lvl >= 11 });
-      if (has("BUTTON_GAUNTLET") && midPlat) { plats.push(makeChunk(382, FLOOR_Y - 152, 76, 20, { isGround: true })); buttons.push(makeButton(402, FLOOR_Y - 152 - 12)); }
-      if (has("HIDDEN_SPIKES")) {
-        if (midPlat) hiddenSpikes.push({ x: Math.round(midPlat.x + midPlat.w * 0.5 - 18), y: midPlat.y, w: 36, h: 20, dir: "UP", trigDist: spikeTrig, rise: 0, active: false });
-        if (exitPlat && exitPlat.w >= 140) hiddenSpikes.push({ x: Math.round(flowDir === "RIGHT" ? exitPlat.x + 36 : exitPlat.x + exitPlat.w - 72), y: exitPlat.y, w: 36, h: 20, dir: "UP", trigDist: spikeTrig, rise: 0, active: false });
-      }
-      if (has("FAKE_COIN_BOMB") && midPlat) coinBombs.push({ x: Math.round(midPlat.x + midPlat.w * 0.5), y: midPlat.y - 28, r: 10, state: "coin", timer: 0, fuse: bombFuse, blastR: 46, boomLife: 0, reform: 0 }, { x: Math.round(exitPlat.x + (flowDir === "RIGHT" ? 68 : exitPlat.w - 68)), y: exitPlat.y - 28, r: 10, state: "coin", timer: 0, fuse: bombFuse, blastR: 46, boomLife: 0, reform: 0 });
-      if (has("SHIFTING_PORTAL") && midPlat && exitPlat) portals.push({ entryX: Math.round(midPlat.x + midPlat.w * 0.5), entryY: midPlat.y - 28, origX: Math.round(midPlat.x + midPlat.w * 0.5), exitX: Math.round(exitPlat.x + (flowDir === "RIGHT" ? 48 : exitPlat.w - 48)), exitY: exitPlat.y - 28, r: 18, shiftDone: false, shiftDx: flowDir === "RIGHT" ? -34 : 34, angle: 0 });
-      if (has("SIZE_SHIFT") && midPlat) sizeZones.push({ x: Math.round(midPlat.x + 28), y: midPlat.y - 72, w: 38, h: 72, targetScale: (lvl % 2 === 0) ? 1.38 : 0.64, label: (lvl % 2 === 0) ? "GIANT" : "TINY" });
-    }
+    door = makeDoor(716, FLOOR_Y - 68 - 52, [{ x: 754, y: FLOOR_Y - 68 - 52 }, { x: 576, y: FLOOR_Y - 26, autoNext: true }, { x: 754, y: FLOOR_Y - 68 - 52 }]);
   }
 
   return {
@@ -475,7 +378,8 @@ function buildStage(idx) {
     roleReversal, roleSwitch, mimicDoor, exitAmbush,
     plats, haz, fakeDoors, hiddenSpikes, coinBombs, spikeBalls, portals, sizeZones, gravZones, ruleZones,
     pushBlocks, buttons, flipZones, crushers, springs, accelSaws, glitchZones, staticSpikes,
-    fakeHazards, chasers, camZones, shiftWalls, spawn, cloneSpawn, cloneDoor, door
+    fakeHazards, chasers, camZones, shiftWalls, fakeCheckpoints, chasingSpikes,
+    spawn, cloneSpawn, cloneDoor, door
   };
 }
 

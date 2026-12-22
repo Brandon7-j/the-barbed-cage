@@ -1,4 +1,4 @@
-import { levels as L } from "./levels.js?v=1797936084";
+import { levels as L } from "./levels.js?v=1797936707";
 
 function drawHappyFace(ctx, cx, cy, r, tick) {
   const y = cy + Math.sin(tick * 0.14) * 3, wink = (tick % 44) < 12;
@@ -127,6 +127,15 @@ function drawGame(ctx, s) {
     if (p.hiddenUntilBtn || (p.disappear && p.gone)) {
       ctx.save(); ctx.strokeStyle = "rgba(56,189,248,0.35)"; ctx.setLineDash([4, 5]); ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2); ctx.restore(); continue;
     }
+    if (p.state === "ghost") {
+      if (p.ghostAlpha > 0.04) {
+        ctx.save(); ctx.globalAlpha = p.ghostAlpha; ctx.strokeStyle = "#fb7185"; ctx.setLineDash([4, 4]);
+        ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, p.h - 2);
+        ctx.fillStyle = "#fecaca"; ctx.font = "bold 9px system-ui"; ctx.textAlign = "center";
+        ctx.fillText("FAKE", p.x + p.w / 2, p.y + 15); ctx.restore();
+      }
+      continue;
+    }
     if (p.state === "broken" && (p.y > H + 40 || p.y + p.h < -40)) continue;
     const bx = p.x + (p.state === "cracking" ? ((p.timer % 4 < 2) ? -3 : 3) : 0), by = p.y;
     ctx.save(); if (p.state === "broken") ctx.globalAlpha = 0.55;
@@ -141,6 +150,18 @@ function drawGame(ctx, s) {
   for (const sw of st.shiftWalls) {
     ctx.fillStyle = sw.triggered ? "#7c2d12" : "#334155"; ctx.fillRect(sw.x, sw.y, sw.w, sw.h);
     ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2; ctx.strokeRect(sw.x + 1, sw.y + 1, sw.w - 2, sw.h - 2);
+  }
+  for (const cp of st.fakeCheckpoints) {
+    if (!cp.visible) continue;
+    const wave = Math.sin(s.animTick * 0.16) * 2.5;
+    ctx.fillStyle = "#e2e8f0"; ctx.fillRect(cp.x + 3, cp.y, 3, cp.h);
+    ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.moveTo(cp.x + 6, cp.y + 2); ctx.lineTo(cp.x + 22, cp.y + 8 + wave); ctx.lineTo(cp.x + 6, cp.y + 16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#86efac"; ctx.font = "bold 8px system-ui"; ctx.textAlign = "center"; ctx.fillText("SAVE", cp.x + 11, cp.y - 3);
+  }
+  for (const cs of st.chasingSpikes) {
+    drawSpikes(ctx, cs.x, cs.y - cs.h, cs.w, cs.h, "UP", "#e879f9");
+    ctx.fillStyle = "#1e1b4b"; ctx.fillRect(cs.x, cs.y - 4, cs.w, 4);
+    ctx.fillStyle = "#fef08a"; ctx.fillRect(cs.x + 8, cs.y - 8, 3, 3); ctx.fillRect(cs.x + cs.w - 11, cs.y - 8, 3, 3);
   }
   for (const sp of st.staticSpikes) drawSpikes(ctx, sp.x, sp.y, sp.w, sp.h, sp.dir, "#f43f5e");
   for (const fh of st.fakeHazards) {
@@ -179,7 +200,12 @@ function drawGame(ctx, s) {
     ctx.fillStyle = "#f8fafc"; ctx.font = "bold 9px system-ui"; ctx.textAlign = "center"; ctx.fillText(b.pressed ? "ON" : b.label, b.x + b.w / 2, by - 4);
   }
   for (const sp of st.hiddenSpikes) {
-    if (sp.rise <= 0.05) { ctx.fillStyle = "rgba(244,63,94,0.35)"; if (sp.dir === "LEFT") ctx.fillRect(sp.x - 2, sp.y + 2, 2, sp.h - 4); else if (sp.dir === "DOWN") ctx.fillRect(sp.x + 2, sp.y, sp.w - 4, 2); else ctx.fillRect(sp.x + 2, sp.y - 2, sp.w - 4, 2); continue; }
+    if (sp.rise <= 0.05) {
+      if (sp.invisible) continue;
+      ctx.fillStyle = "rgba(244,63,94,0.35)";
+      if (sp.dir === "LEFT") ctx.fillRect(sp.x - 2, sp.y + 2, 2, sp.h - 4); else if (sp.dir === "DOWN") ctx.fillRect(sp.x + 2, sp.y, sp.w - 4, 2); else ctx.fillRect(sp.x + 2, sp.y - 2, sp.w - 4, 2);
+      continue;
+    }
     if (sp.dir === "LEFT") drawSpikes(ctx, sp.x, sp.y, sp.w * sp.rise, sp.h, "LEFT", "#f43f5e");
     else if (sp.dir === "DOWN") drawSpikes(ctx, sp.x, sp.y, sp.w, sp.h * sp.rise, "DOWN", "#f43f5e");
     else drawSpikes(ctx, sp.x, sp.y - sp.h * sp.rise, sp.w, sp.h * sp.rise, "UP", "#f43f5e");
@@ -204,8 +230,15 @@ function drawGame(ctx, s) {
     ring(pt.entryX, pt.entryY, "#c084fc", "rgba(192,132,252,0.35)", "IN"); ring(pt.exitX, pt.exitY, "#38bdf8", "rgba(56,189,248,0.35)", "OUT");
   }
   for (const b of st.coinBombs) {
-    if (b.state === "coin") { const bob = Math.sin(s.animTick * 0.1) * 3; ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(b.x, b.y + bob, b.r, 0, Math.PI * 2); ctx.fill(); }
-    else if (b.state === "armed") { ctx.fillStyle = (b.timer % 6 < 3) ? "#ef4444" : "#1f2937"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2); ctx.fill(); }
+    if (b.state === "coin") {
+      if (b.style === "bomb") {
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#facc15"; ctx.beginPath(); ctx.moveTo(b.x, b.y - b.r); ctx.lineTo(b.x + 5, b.y - b.r - 6); ctx.stroke();
+        ctx.fillStyle = (s.animTick % 6 < 3) ? "#f97316" : "#fef08a"; ctx.beginPath(); ctx.arc(b.x + 5, b.y - b.r - 6, 3, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const bob = Math.sin(s.animTick * 0.1) * 3; ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(b.x, b.y + bob, b.r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (b.state === "armed") { ctx.fillStyle = (b.timer % 6 < 3) ? "#ef4444" : "#1f2937"; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2); ctx.fill(); }
     else if (b.state === "boom" && b.boomLife > 0) { ctx.fillStyle = `rgba(249,115,22,${(b.boomLife / 18) * 0.65})`; ctx.beginPath(); ctx.arc(b.x, b.y, b.blastR, 0, Math.PI * 2); ctx.fill(); }
   }
   for (const sb of st.spikeBalls) { ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sb.anchorX, sb.anchorY); ctx.lineTo(sb.x, sb.y); ctx.stroke(); drawSaw(ctx, sb.x, sb.y, sb.r + 1, s.animTick * 0.14, "#f43f5e"); }
@@ -269,10 +302,11 @@ function drawMiniPreview(canvas, idx, revealMode) {
   }
   for (const p of st.plats) {
     if (p.hiddenUntilBtn) continue;
-    mg.fillStyle = (revealMode === "teaser" && p.fakeFloor) ? st.tier.ground : (p.shrinkRate ? "#7c3aed" : (p.icy ? "#38bdf8" : (p.disappear ? "#0284c7" : (p.fakeFloor ? "#f97316" : (p.breakable ? "#d97706" : st.tier.ground)))));
+    mg.fillStyle = (revealMode === "teaser" && (p.fakeFloor || p.ghostFake)) ? st.tier.ground : (p.ghostFake ? "#fb7185" : (p.shrinkRate ? "#7c3aed" : (p.icy ? "#38bdf8" : (p.disappear ? "#0284c7" : (p.fakeFloor ? "#f97316" : (p.breakable ? "#d97706" : st.tier.ground))))));
     mg.fillRect(p.x * sx, p.y * sy, Math.max(2, p.w * sx), Math.max(2, p.h * sy));
   }
   mg.fillStyle = "#fb923c"; for (const sw of st.shiftWalls) mg.fillRect(sw.x * sx, sw.y * sy, Math.max(3, sw.w * sx), Math.max(4, sw.h * sy));
+  mg.fillStyle = "#e879f9"; for (const cs of st.chasingSpikes) mg.fillRect(cs.x * sx, (cs.y - cs.h) * sy, Math.max(5, cs.w * sx), 4);
   mg.fillStyle = "#22c55e"; for (const sp of st.springs) mg.fillRect(sp.x * sx, sp.y * sy, Math.max(4, sp.w * sx), 3);
   mg.fillStyle = "#facc15"; for (const c of st.crushers) mg.fillRect(c.x * sx, c.y * sy, Math.max(5, c.w * sx), Math.max(4, c.h * sy));
   mg.fillStyle = st.roleReversal ? "#dc2626" : "#fffdf5"; mg.fillRect(st.door.x * sx, st.door.y * sy, Math.max(6, st.door.w * sx), Math.max(10, st.door.h * sy));

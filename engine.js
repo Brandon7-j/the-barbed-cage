@@ -1,7 +1,7 @@
-import { sfx } from "./sfx.js?v=1797936084";
-import { storage } from "./storage.js?v=1797936084";
-import { levels as L } from "./levels.js?v=1797936084";
-import { render } from "./render.js?v=1797936084";
+import { sfx } from "./sfx.js?v=1797936707";
+import { storage } from "./storage.js?v=1797936707";
+import { levels as L } from "./levels.js?v=1797936707";
+import { render } from "./render.js?v=1797936707";
 
 const STEP = 1 / 60, GRAVITY = 0.56, MOVE_SPEED = 4.6, SINGLE_JUMP = -10.8, DOUBLE_JUMP = -10.2;
 let canvas = null, ctx = null, uiCallbacks = { onSync: null, onScores: null, onToast: null };
@@ -99,6 +99,7 @@ function loadStage(idx, died, openedNew, restored) {
     }
   } else if (openedNew || (!restored && target !== s.levelIdx)) { s.levelFails = 0; }
 
+  // Trap Manager Reset: rebuilds fresh stage so no trap stays triggered after death
   s.levelIdx = target; s.stage = L.buildStage(s.levelIdx); s.standingPlat = null;
   s.deathDelay = 0; s.deathBanner = ""; s.hitstop = 0; s.doorToast = demotedMsg ? 150 : 0; s.doorToastText = demotedMsg;
   s.screenShake = 0; s.ruleForbidDir = null; s.ruleGrace = 0; s.wrongMoveFrames = 0; s.portalCd = 0;
@@ -145,12 +146,18 @@ function stepTick() {
 
   const st = s.stage, pl = s.player, maxJ = st.maxJumps || 2;
 
-  // 1. Platforms & Shifting Corridor Walls
+  // 1. Platforms (Moving on Land, Vanishing, Ghost Fake, Cracking, Splitting & Shrinking)
   for (const p of st.plats) {
     p.dx = 0;
     if (p.hiddenUntilBtn) continue;
+    if (p.state === "ghost") {
+      p.ghostAlpha = Math.max(0, p.ghostAlpha - 0.04);
+      p.respawnTimer--;
+      if (p.respawnTimer <= 0) { p.state = "solid"; p.ghostAlpha = 1; }
+      continue;
+    }
     if (p.disappear) { const t = (s.animTick + p.stepPhase) % p.cycleLen; p.gone = t >= p.solidLen; p.warnBlink = (!p.gone && t >= p.solidLen - 28); }
-    if (p.moveAmp && p.state !== "broken") { p.phase += p.moveSpd; const tx = p.origX + Math.round(Math.sin(p.phase) * p.moveAmp) + (p.origW - p.w) * 0.5; p.dx = tx - p.x; p.x = tx; }
+    if (p.moveAmp && p.moveActive && p.state !== "broken") { p.phase += p.moveSpd; const tx = p.origX + Math.round(Math.sin(p.phase) * p.moveAmp) + (p.origW - p.w) * 0.5; p.dx = tx - p.x; p.x = tx; }
     if (!p.breakable && !p.fakeFloor && !p.shrinkRate) continue;
     if (p.state === "cracking") {
       p.timer--; if (p.splitDx) { p.x += p.splitDx * 0.45; p.dx = p.splitDx * 0.45; }
@@ -169,7 +176,7 @@ function stepTick() {
     }
   }
 
-  // 2. Horizontal Movement & Solid/Shifting Wall Collisions
+  // 2. Horizontal Movement & Shifting/Moving Walls (Horizontal + Vertical)
   const dirL = s.controlInverted ? s.keys.right : s.keys.left, dirR = s.controlInverted ? s.keys.left : s.keys.right;
   if (st.autoRunner) pl.vx = st.autoSpeed || 4.0;
   else if (s.onIce) pl.vx += (((dirL ? -MOVE_SPEED * 1.12 : 0) + (dirR ? MOVE_SPEED * 1.12 : 0)) - pl.vx) * 0.085;
@@ -179,13 +186,21 @@ function stepTick() {
 
   for (const sw of st.shiftWalls) {
     if (!sw.triggered && pl.x + pl.w / 2 >= sw.trigX) { sw.triggered = true; sfx.play("crumble"); }
-    if (sw.triggered) { const dy = sw.targetY - sw.y; sw.y += Math.abs(dy) <= sw.spd ? dy : Math.sign(dy) * sw.spd; }
+    if (sw.triggered) {
+      const dx = sw.targetX - sw.x, dy = sw.targetY - sw.y;
+      sw.x += Math.abs(dx) <= sw.spd ? dx : Math.sign(dx) * sw.spd;
+      sw.y += Math.abs(dy) <= sw.spd ? dy : Math.sign(dy) * sw.spd;
+    }
   }
-  const solidBlocks = st.plats.filter((p) => p.solidBlock && p.state !== "broken" && !p.gone && !p.hiddenUntilBtn).concat(st.shiftWalls);
+  const solidBlocks = st.plats.filter((p) => p.solidBlock && p.state === "solid" && !p.gone && !p.hiddenUntilBtn).concat(st.shiftWalls);
   for (const p of solidBlocks) {
     if (pl.y + pl.h > p.y + 4 && pl.y < p.y + p.h - 2) {
-      if (pl.vx > 0 && pl.x + pl.w > p.x && pl.x < p.x) { pl.x = p.x - pl.w; if (st.autoRunner) { triggerDeath("HIT WALL!", pl.x + pl.w, pl.y + pl.h / 2, "#fb7185"); return; } }
-      else if (pl.vx < 0 && pl.x < p.x + p.w && pl.x + pl.w > p.x + p.w) pl.x = p.x + p.w;
+      if (pl.x + pl.w > p.x && pl.x < p.x + p.w * 0.5) {
+        pl.x = p.x - pl.w;
+        if (st.autoRunner) { triggerDeath("HIT WALL!", pl.x + pl.w, pl.y + pl.h / 2, "#fb7185"); return; }
+      } else if (pl.x < p.x + p.w && pl.x + pl.w > p.x + p.w * 0.5) {
+        pl.x = p.x + p.w;
+      }
     }
   }
   pl.x = Math.max(0, Math.min(L.W - pl.w, pl.x));
@@ -194,7 +209,7 @@ function stepTick() {
   for (const pb of st.pushBlocks) {
     if (pb.respawnTimer > 0) { pb.respawnTimer--; if (pb.respawnTimer === 0) { pb.x = pb.origX; pb.y = pb.origY; pb.vy = 0; } continue; }
     const prevB = pb.y + pb.h; pb.vy = Math.min(12, pb.vy + GRAVITY); pb.y += pb.vy;
-    for (const p of st.plats) { if (p.state === "broken" || p.gone || p.hiddenUntilBtn) continue; if (pb.x + pb.w > p.x + 2 && pb.x < p.x + p.w - 2 && prevB <= p.y + 10 && pb.y + pb.h >= p.y) { pb.y = p.y - pb.h; pb.vy = 0; break; } }
+    for (const p of st.plats) { if (p.state !== "solid" || p.gone || p.hiddenUntilBtn || p.ghostFake) continue; if (pb.x + pb.w > p.x + 2 && pb.x < p.x + p.w - 2 && prevB <= p.y + 10 && pb.y + pb.h >= p.y) { pb.y = p.y - pb.h; pb.vy = 0; break; } }
     if (pb.y > L.H + 12) { pb.respawnTimer = 45; continue; }
     if (pl.y + pl.h > pb.y + 6 && pl.y < pb.y + pb.h - 4) {
       if (pl.vx > 0 && pl.x + pl.w > pb.x && pl.x < pb.x) { pb.x = Math.min(L.W - pb.w - 10, pb.x + (pl.x + pl.w - pb.x)); pl.x = pb.x - pl.w; }
@@ -226,7 +241,7 @@ function stepTick() {
   }
   for (let i = s.airRings.length - 1; i >= 0; i--) { s.airRings[i].r += 1.6; s.airRings[i].life--; if (s.airRings[i].life <= 0) s.airRings.splice(i, 1); }
 
-  // 5. Gravity & Landing
+  // 5. Gravity & Landing (including Ghost Fake fall-through & Move-on-Land trigger)
   const wasG = pl.grounded, prevT = pl.y, prevB = pl.y + pl.h;
   pl.vy = s.gravDir === 1 ? Math.min(13, pl.vy + GRAVITY) : Math.max(-13, pl.vy - GRAVITY);
   pl.y += pl.vy;
@@ -235,17 +250,30 @@ function stepTick() {
 
   if (s.gravDir === 1 && pl.vy >= 0) {
     for (const p of st.plats) {
-      if (p.state === "broken" || p.gone || p.hiddenUntilBtn) continue;
+      if (p.state === "broken" || p.state === "ghost" || p.gone || p.hiddenUntilBtn) continue;
       if (pl.x + pl.w > p.x + 2 && pl.x < p.x + p.w - 2 && prevB <= p.y + 11 && pl.y + pl.h >= p.y) {
+        if (p.ghostFake) {
+          p.state = "ghost"; p.ghostAlpha = 0.85; p.respawnTimer = p.respawnDelay;
+          spawnBurst(px, p.y + 6, "#fb7185", 10); s.doorToastText = "FAKE PLATFORM!"; s.doorToast = 55; sfx.play("bounce");
+          continue;
+        }
         pl.y = p.y - pl.h; pl.vy = 0; pl.grounded = true; s.standingPlat = p; s.onIce = !!p.icy; s.jumpsLeft = maxJ;
+        if (p.moveOnLand && !p.moveActive) { p.moveActive = true; s.doorToastText = "GROUND MOVED!"; s.doorToast = 45; sfx.play("flip"); }
         if ((p.breakable || p.fakeFloor) && p.state === "solid") { p.state = "cracking"; p.timer = p.breakDelay; }
         break;
+      }
+    }
+    if (!pl.grounded) {
+      for (const sw of st.shiftWalls) {
+        if (pl.x + pl.w > sw.x + 2 && pl.x < sw.x + sw.w - 2 && prevB <= sw.y + 11 && pl.y + pl.h >= sw.y) {
+          pl.y = sw.y - pl.h; pl.vy = 0; pl.grounded = true; s.jumpsLeft = maxJ; break;
+        }
       }
     }
     if (!pl.grounded) for (const pb of st.pushBlocks) { if (pb.respawnTimer > 0) continue; if (pl.x + pl.w > pb.x + 2 && pl.x < pb.x + pb.w - 2 && prevB <= pb.y + 11 && pl.y + pl.h >= pb.y) { pl.y = pb.y - pl.h; pl.vy = 0; pl.grounded = true; s.jumpsLeft = maxJ; break; } }
   } else if (s.gravDir === -1 && pl.vy <= 0) {
     for (const p of st.plats) {
-      if (p.state === "broken" || p.gone || p.hiddenUntilBtn) continue;
+      if (p.state === "broken" || p.state === "ghost" || p.gone || p.hiddenUntilBtn) continue;
       if (pl.x + pl.w > p.x + 2 && pl.x < p.x + p.w - 2 && prevT >= p.y + p.h - 11 && pl.y <= p.y + p.h) {
         pl.y = p.y + p.h; pl.vy = 0; pl.grounded = true; s.standingPlat = p; s.onIce = !!p.icy; s.jumpsLeft = maxJ;
         if ((p.breakable || p.fakeFloor) && p.state === "solid") { p.state = "cracking"; p.timer = p.breakDelay; }
@@ -265,18 +293,35 @@ function stepTick() {
     const cb = c.y + c.h; c.vy = Math.min(13, c.vy + GRAVITY); c.y += c.vy;
     if (c.y < L.CEIL_Y) { c.y = L.CEIL_Y; if (c.vy < 0) c.vy = 0; }
     c.grounded = false;
-    if (c.vy >= 0) for (const p of st.plats) { if (p.state === "broken" || p.gone || p.hiddenUntilBtn) continue; if (c.x + c.w > p.x + 2 && c.x < p.x + p.w - 2 && cb <= p.y + 11 && c.y + c.h >= p.y) { c.y = p.y - c.h; c.vy = 0; c.grounded = true; c.jumpsLeft = maxJ; break; } }
+    if (c.vy >= 0) for (const p of st.plats) { if (p.state !== "solid" || p.gone || p.hiddenUntilBtn || p.ghostFake) continue; if (c.x + c.w > p.x + 2 && c.x < p.x + p.w - 2 && cb <= p.y + 11 && c.y + c.h >= p.y) { c.y = p.y - c.h; c.vy = 0; c.grounded = true; c.jumpsLeft = maxJ; break; } }
     if (c.y > L.H + 8) { triggerDeath("CLONE FELL!", c.x + c.w / 2, L.H - 20, "#38bdf8"); return; }
   }
 
-  // 7. Springs, Squeezed Crushers, Static Spikes & Fake/Real Hazards
+  // 7. Fake Checkpoints, Chasing Spikes, Springs, Crushers, Static & Fake Hazards
+  const pHb = { x: pl.x + 3, y: pl.y + 3, w: Math.max(4, pl.w - 6), h: Math.max(4, pl.h - 6) };
+  for (const cp of st.fakeCheckpoints) {
+    if (cp.active && rectOverlap(pl, cp)) {
+      cp.active = false; cp.visible = false;
+      spawnBurst(cp.x + 11, cp.y + 14, "#4ade80", 14);
+      s.doorToastText = "FAKE CHECKPOINT! NO SAVE!"; s.doorToast = 75; sfx.play("flip");
+    }
+  }
+  for (const cs of st.chasingSpikes) {
+    if (Math.abs(px - (cs.x + cs.w / 2)) < cs.trigDist && Math.abs(py - cs.y) < 120) {
+      const targetX = Math.max(cs.minX, Math.min(cs.maxX, px - cs.w / 2));
+      const dx = targetX - cs.x;
+      if (Math.abs(dx) > 2) cs.x += Math.sign(dx) * Math.min(cs.spd, Math.abs(dx));
+    }
+    if (rectOverlap(pHb, { x: cs.x + 4, y: cs.y - cs.h + 4, w: cs.w - 8, h: cs.h - 4 })) {
+      triggerDeath("CHASING SPIKES!", px, py, "#e879f9"); return;
+    }
+  }
   for (const sp of st.springs) {
     if (sp.bounceAnim > 0) sp.bounceAnim--;
     if (pl.vy >= -1 && rectOverlap(pl, { x: sp.x - 2, y: sp.y - 4, w: sp.w + 4, h: sp.h + 4 })) {
       pl.vy = sp.power * s.gravDir; pl.grounded = false; s.standingPlat = null; s.jumpsLeft = 1; sp.bounceAnim = 14; s.squashX = 0.72; s.squashY = 1.38; spawnBurst(sp.x + sp.w / 2, sp.y, "#4ade80", 10); sfx.play("bounce");
     }
   }
-  const pHb = { x: pl.x + 3, y: pl.y + 3, w: Math.max(4, pl.w - 6), h: Math.max(4, pl.h - 6) };
   for (const c of st.crushers) {
     if (c.state === "idle") { if (px >= c.x - 18 && px <= c.x + c.w + 18) { c.state = "warn"; c.timer = 11; } }
     else if (c.state === "warn") { c.timer--; if (c.timer <= 0) c.state = "slam"; }
@@ -304,12 +349,12 @@ function stepTick() {
     }
   }
 
-  // 8. Role Reversal Switch & Chasing Mimic Door (Level 15)
+  // 8. Role Reversal Switch & Chasing Mimic Door
   if (st.roleSwitch && !st.roleSwitch.triggered && rectOverlap(pl, st.roleSwitch)) {
     st.roleSwitch.triggered = true; s.roleFlipped = true;
     if (st.mimicDoor) { st.mimicDoor.tamed = true; st.door.x = st.mimicDoor.x; st.door.y = st.mimicDoor.y; st.door.targetX = st.mimicDoor.x; st.door.targetY = st.mimicDoor.y; }
     spawnBurst(st.roleSwitch.x + 18, st.roleSwitch.y + 8, "#4ade80", 16);
-    s.doorToastText = "ROLES FLIPPED! DOOR IS SAFE — FLOOR SPIKES LIVE!"; s.doorToast = 110; sfx.play("win");
+    s.doorToastText = "ROLES FLIPPED! DOOR IS SAFE - FLOOR SPIKES LIVE!"; s.doorToast = 110; sfx.play("win");
   }
   if (st.roleReversal && st.mimicDoor && !st.mimicDoor.tamed) {
     const md = st.mimicDoor;
@@ -318,17 +363,17 @@ function stepTick() {
     if (rectOverlap(pHb, { x: md.x + 4, y: md.y + 4, w: md.w - 8, h: md.h - 6 })) { triggerDeath("EATEN BY EXIT DOOR!", px, py, "#dc2626", "boom"); return; }
   }
 
-  // 9. Buttons (with Level 12 Twists), Trigger Zones & Rapid Exit Ambush
+  // 9. Buttons, Trigger Zones & Rapid Exit Ambush
   for (const b of st.buttons) {
     if (!b.pressed && pl.x + pl.w > b.x - 4 && pl.x < b.x + b.w + 4 && pl.y + pl.h > b.y - 6 && pl.y < b.y + b.h + 4) {
       b.pressed = true; spawnBurst(b.x + b.w / 2, b.y, "#4ade80", 12); sfx.play("button");
       if (b.twist === "revealBridge") {
         for (const p of st.plats) if (p.hiddenUntilBtn) { p.hiddenUntilBtn = false; p.gone = false; }
         st.accelSaws.push({ x: 560, origX: 560, y: L.FLOOR_Y - 38, r: 12, launchDir: -1, dir: -1, vx: 3.5, accel: 0.35, maxVx: 8.5, state: "active", respawnTimer: 0, a: 0 });
-        s.doorToastText = "BRIDGE BUILT — WATCH FOR SAW!"; s.doorToast = 90;
+        s.doorToastText = "BRIDGE BUILT - WATCH FOR SAW!"; s.doorToast = 90;
       } else if (b.twist === "flipControls") {
         s.controlInverted = !s.controlInverted; s.screenShake = 12; sfx.play("flip");
-        s.doorToastText = "DOOR UNLOCKED — CONTROLS FLIPPED!"; s.doorToast = 95;
+        s.doorToastText = "DOOR UNLOCKED - CONTROLS FLIPPED!"; s.doorToast = 95;
       } else {
         const done = st.buttons.filter((x) => x.pressed).length;
         s.doorToastText = done === st.buttons.length ? "DOOR UNLOCKED!" : `BUTTON ${done}/${st.buttons.length}!`; s.doorToast = 80;
@@ -347,19 +392,21 @@ function stepTick() {
     else if (st.exitAmbush.kind === "saw" && st.exitAmbush.saw) { st.exitAmbush.saw.state = "active"; st.exitAmbush.saw.vx = 4.2; st.accelSaws.push(st.exitAmbush.saw); }
   }
 
-  // 10. Proximity / Jump-Triggered Spikes & Chasers
+  // 10. Proximity / Invisible / Fake-Door Spikes & Chasers
   const actors = s.clone ? [pl, s.clone] : [pl];
   for (const sp of st.hiddenSpikes) {
-    for (const ac of actors) {
-      const ax = ac.x + ac.w / 2, ay = ac.y + ac.h / 2;
-      const near = Math.abs(ax - (sp.dir === "LEFT" ? sp.x : sp.x + sp.w / 2)) < sp.trigDist && Math.abs(ay - sp.y) < 120;
-      if (near && (!sp.onJump || didJump || ac.vy < -1.5)) sp.active = true;
+    if (!sp.onFakeDoor) {
+      for (const ac of actors) {
+        const ax = ac.x + ac.w / 2, ay = ac.y + ac.h / 2;
+        const near = Math.abs(ax - (sp.dir === "LEFT" ? sp.x : sp.x + sp.w / 2)) < sp.trigDist && Math.abs(ay - sp.y) < 120;
+        if (near && (!sp.onJump || didJump || ac.vy < -1.5)) sp.active = true;
+      }
     }
     if (sp.active && sp.rise < 1) sp.rise = Math.min(1, sp.rise + 0.24);
     if (sp.rise > 0.45) {
       const box = sp.dir === "LEFT" ? { x: sp.x - sp.w * sp.rise + 3, y: sp.y + 4, w: sp.w * sp.rise - 3, h: sp.h - 8 }
         : (sp.dir === "DOWN" ? { x: sp.x + 5, y: sp.y, w: sp.w - 10, h: sp.h * sp.rise - 4 } : { x: sp.x + 5, y: sp.y - sp.h * sp.rise + 4, w: sp.w - 10, h: sp.h * sp.rise - 4 });
-      for (const ac of actors) if (rectOverlap(ac, box)) { triggerDeath(ac === s.clone ? "CLONE SPIKED!" : "PROXIMITY SPIKES!", ac.x + ac.w / 2, ac.y + ac.h / 2, "#ef4444"); return; }
+      for (const ac of actors) if (rectOverlap(ac, box)) { triggerDeath(ac === s.clone ? "CLONE SPIKED!" : (sp.invisible ? "INVISIBLE SPIKES!" : "PROXIMITY SPIKES!"), ac.x + ac.w / 2, ac.y + ac.h / 2, "#ef4444"); return; }
     }
   }
   for (const ch of st.chasers) {
@@ -371,11 +418,11 @@ function stepTick() {
     if (rectCircleHit(pHb.x, pHb.y, pHb.w, pHb.h, ch.x, ch.y, ch.r - 2)) { triggerDeath("CAUGHT BY CHASER!", px, py, "#a855f7"); return; }
   }
 
-  // 11. Bombs, Spike Balls, Portals, Fake Doors, Saws, Accel Saws
+  // 11. Bombs, Spike Balls, Portals, Fake Doors (-> Spikes), Saws, Accel Saws
   for (const b of st.coinBombs) {
-    if (b.state === "coin") { if (Math.hypot(px - b.x, py - b.y) < 46) { b.state = "armed"; b.timer = Math.hypot(px - b.x, py - b.y) < 22 ? Math.min(12, b.fuse) : b.fuse; } }
-    else if (b.state === "armed") { b.timer--; if (b.timer <= 0) { b.state = "boom"; b.boomLife = 18; b.reform = 150; s.screenShake = 10; spawnBurst(b.x, b.y, "#facc15", 14); sfx.play("boom"); if (rectCircleHit(pHb.x, pHb.y, pHb.w, pHb.h, b.x, b.y, b.blastR - 6)) { triggerDeath("COIN BOMB!", px, py, "#f97316", "boom"); return; } } }
-    else if (b.state === "boom") { b.boomLife--; b.reform--; if (b.boomLife > 8 && rectCircleHit(pHb.x, pHb.y, pHb.w, pHb.h, b.x, b.y, b.blastR - 10)) { triggerDeath("COIN BOMB!", px, py, "#f97316", "boom"); return; } if (b.reform <= 0) b.state = "coin"; }
+    if (b.state === "coin") { if (Math.hypot(px - b.x, py - b.y) < 88) { b.state = "armed"; b.timer = Math.hypot(px - b.x, py - b.y) < 26 ? Math.min(18, b.fuse) : b.fuse; } }
+    else if (b.state === "armed") { b.timer--; if (b.timer <= 0) { b.state = "boom"; b.boomLife = 18; b.reform = 150; s.screenShake = 10; spawnBurst(b.x, b.y, "#facc15", 14); sfx.play("boom"); if (rectCircleHit(pHb.x, pHb.y, pHb.w, pHb.h, b.x, b.y, b.blastR - 6)) { triggerDeath("DELAYED BOMB!", px, py, "#f97316", "boom"); return; } } }
+    else if (b.state === "boom") { b.boomLife--; b.reform--; if (b.boomLife > 8 && rectCircleHit(pHb.x, pHb.y, pHb.w, pHb.h, b.x, b.y, b.blastR - 10)) { triggerDeath("DELAYED BOMB!", px, py, "#f97316", "boom"); return; } if (b.reform <= 0) b.state = "coin"; }
   }
   for (const sb of st.spikeBalls) { sb.angle = Math.sin(s.animTick * sb.spd) * sb.amp; sb.x = sb.anchorX + Math.sin(sb.angle) * sb.len; sb.y = sb.anchorY + Math.cos(sb.angle) * sb.len; if (rectCircleHit(pHb.x, pHb.y, pHb.w, pHb.h, sb.x, sb.y, sb.r)) { triggerDeath("SPIKE BALL!", px, py, "#fb7185"); return; } }
   for (const pt of st.portals) {
@@ -386,8 +433,11 @@ function stepTick() {
   for (const fd of st.fakeDoors) {
     if (!fd.popped && rectOverlap(pl, fd)) {
       fd.popped = true; spawnBurst(fd.x + fd.w / 2, fd.y + fd.h / 2, "#ef4444", 12);
-      if (fd.lethal) { triggerDeath("FAKE DOOR TRAP!", px, py, "#ef4444"); return; }
-      pl.vy = -8.5 * s.gravDir; s.doorToastText = "FAKE DOOR! Keep looking!"; s.doorToast = 85; s.screenShake = 8; sfx.play("bounce");
+      if (fd.triggerSpikes) {
+        for (const sp of st.hiddenSpikes) if (sp.onFakeDoor) sp.active = true;
+        pl.vy = -8.2 * s.gravDir; s.doorToastText = "FAKE DOOR! SPIKES ACTIVATED!"; s.doorToast = 85; s.screenShake = 8; sfx.play("bounce");
+      } else if (fd.lethal) { triggerDeath("FAKE DOOR TRAP!", px, py, "#ef4444"); return; }
+      else { pl.vy = -8.5 * s.gravDir; s.doorToastText = "FAKE DOOR! Keep looking!"; s.doorToast = 85; s.screenShake = 8; sfx.play("bounce"); }
     }
   }
   for (const h of st.haz) {
@@ -403,17 +453,24 @@ function stepTick() {
     if (rectCircleHit(pHb.x, pHb.y, pHb.w, pHb.h, aw.x, aw.y, aw.r)) { triggerDeath("AMBUSH SAW!", px, py, "#ef4444"); return; }
   }
 
-  // 12. Exit Door
+  // 12. Exit Door (Supports instant Teleporting Exit Door + 100-Point Max Scoring)
   if (!(st.roleReversal && st.mimicDoor && !st.mimicDoor.tamed)) {
     const d = st.door; if (d.cd > 0) d.cd--;
     if (d.stops.length > d.stopIdx && d.cd === 0) {
       const nextStop = d.stops[d.stopIdx], autoT = d.stopIdx > 0 && d.stops[d.stopIdx - 1].autoNext;
-      if (autoT || (Math.abs(px - (d.x + d.w / 2)) < 68 && Math.abs(py - (d.y + d.h / 2)) < 66)) {
-        d.targetX = nextStop.x; d.targetY = nextStop.y; d.stopIdx++; d.cd = nextStop.autoNext ? 16 : 36;
-        s.doorToastText = nextStop.autoNext ? "WAIT - DOOR DROPPED!" : "SIKE! Door ran!"; s.doorToast = 65; sfx.play("bounce");
+      if (autoT || (Math.abs(px - (d.x + d.w / 2)) < 66 && Math.abs(py - (d.y + d.h / 2)) < 64)) {
+        if (d.teleport) {
+          spawnBurst(d.x + d.w / 2, d.y + d.h / 2, "#c084fc", 14);
+          d.x = nextStop.x; d.y = nextStop.y; d.targetX = nextStop.x; d.targetY = nextStop.y;
+          spawnBurst(d.x + d.w / 2, d.y + d.h / 2, "#38bdf8", 14);
+          d.stopIdx++; d.cd = 38; s.doorToastText = "DOOR TELEPORTED!"; s.doorToast = 70; sfx.play("portal");
+        } else {
+          d.targetX = nextStop.x; d.targetY = nextStop.y; d.stopIdx++; d.cd = nextStop.autoNext ? 16 : 36;
+          s.doorToastText = nextStop.autoNext ? "WAIT - DOOR DROPPED!" : "SIKE! Door ran!"; s.doorToast = 65; sfx.play("bounce");
+        }
       }
     }
-    d.x += (d.targetX - d.x) * 0.34; d.y += (d.targetY - d.y) * 0.34;
+    if (!d.teleport) { d.x += (d.targetX - d.x) * 0.34; d.y += (d.targetY - d.y) * 0.34; }
     if (s.exitCd === 0 && Math.abs(px - (d.x + d.w / 2)) < d.w / 2 + pl.w * 0.45 && Math.abs(py - (d.y + d.h / 2)) < d.h / 2 + pl.h * 0.45) {
       if (st.buttons.some((b) => !b.pressed)) { s.doorToastText = "PRESS BUTTON TO UNLOCK!"; s.doorToast = 45; }
       else {
