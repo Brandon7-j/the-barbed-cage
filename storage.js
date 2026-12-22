@@ -1,7 +1,7 @@
 const SCORES_KEY = "tbc_scores_v4";
 const STATE_KEY = "tbc_run_state_v4";
 const SIG_SALT = "tbc#v4|odeny|cage-guard";
-const MAX_SCORE_CAP = 8000;
+const MAX_SCORE_CAP = 100;
 const MAX_SCORES = 20;
 
 function signData(obj) {
@@ -102,7 +102,7 @@ function loadState() {
   const clearedList = sanitizeClearedList(d.clearedList);
   const maxUnlocked = Math.max(0, Math.min(29, parseInt(d.maxUnlocked, 10) || 0));
   const levelIdx = Math.max(0, Math.min(maxUnlocked, parseInt(d.levelIdx, 10) || 0));
-  const score = Math.max(0, Math.min(MAX_SCORE_CAP, Math.round(Number(d.score) || 0)));
+  let maxPossible = 0; for (const ci of clearedList) maxPossible += ci < 10 ? 2 : (ci < 20 ? 3 : 5); const score = Math.max(0, Math.min(maxPossible, MAX_SCORE_CAP, Math.round(Number(d.score) || 0)));
   const deathsCount = Math.max(0, Math.min(100000, parseInt(d.deathsCount, 10) || 0));
   const levelFails = Math.max(0, Math.min(5, parseInt(d.levelFails, 10) || 0));
 

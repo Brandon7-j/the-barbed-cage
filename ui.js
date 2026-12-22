@@ -1,8 +1,8 @@
-import { sfx } from "./sfx.js?v=1797935674";
-import { storage } from "./storage.js?v=1797935674";
-import { levels as L } from "./levels.js?v=1797935674";
-import { render } from "./render.js?v=1797935674";
-import { engine } from "./engine.js?v=1797935674";
+import { sfx } from "./sfx.js?v=1797936084";
+import { storage } from "./storage.js?v=1797936084";
+import { levels as L } from "./levels.js?v=1797936084";
+import { render } from "./render.js?v=1797936084";
+import { engine } from "./engine.js?v=1797936084";
 
 const PLAY_URL = "https://brandon7-j.github.io/the-barbed-cage/";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -56,7 +56,7 @@ function showToast(msg) {
 function shareScore() {
   const s = engine.getSnapshot();
   const lvl = s.levelIdx + 1;
-  const text = `I reached Level ${lvl}/${L.TOTAL_LEVELS} (Score: ${s.score}, Deaths: ${s.deathsCount}) on THE BARBED CAGE by Brandon Odeny! Try beating it: ${PLAY_URL}`;
+  const text = `I reached Level ${lvl}/${L.TOTAL_LEVELS} (Score: ${s.score}/100, Deaths: ${s.deathsCount}) on THE BARBED CAGE by Brandon Odeny! Try beating it: ${PLAY_URL}`;
   if (navigator.share) {
     navigator.share({ title: "THE BARBED CAGE", text, url: PLAY_URL }).catch(() => {});
     return;
@@ -83,7 +83,7 @@ function renderScores() {
   const frag = document.createDocumentFragment();
   rows.slice(0, 10).forEach((row, i) => {
     const tr = document.createElement("tr");
-    [String(i + 1), String(row.name), String(row.score), String(row.deaths)].forEach((val) => {
+    [String(i + 1), String(row.name), `${row.score}/100`, String(row.deaths)].forEach((val) => {
       const td = document.createElement("td");
       td.textContent = val;
       tr.appendChild(td);
@@ -157,7 +157,7 @@ function renderMap() {
     nextBtn.textContent = `RESUME LEVEL ${s.levelIdx + 1}`;
   }
 
-  $("mapStats").textContent = `Score: ${s.score}  |  Deaths: ${s.deathsCount}`;
+  $("mapStats").textContent = `Score: ${s.score}/100  |  Deaths: ${s.deathsCount}`;
 
   const svg = $("mapSvg");
   const svgFrag = document.createDocumentFragment();
@@ -275,7 +275,7 @@ function syncUI() {
   const tier = L.tierOf(cur);
 
   $("lvl").textContent = `Level ${cur}/${L.TOTAL_LEVELS} (${tier.label})`;
-  $("points").textContent = `Score: ${s.score}`;
+  $("points").textContent = `Score: ${s.score}/100`;
   $("deaths").textContent = `Deaths: ${s.deathsCount}`;
   $("chipJumps").textContent = `Jumps: ${s.jumpsLeft}/${s.maxJumps || 2}`;
 

@@ -1,4 +1,4 @@
-import { levels as L } from "./levels.js?v=1797935674";
+import { levels as L } from "./levels.js?v=1797936084";
 
 function drawHappyFace(ctx, cx, cy, r, tick) {
   const y = cy + Math.sin(tick * 0.14) * 3, wink = (tick % 44) < 12;
@@ -241,7 +241,7 @@ function drawGame(ctx, s) {
     drawHappyFace(ctx, W / 2 - 190, H / 2, 34, s.animTick);
     ctx.textAlign = "center"; ctx.fillStyle = "#fef08a"; ctx.font = "bold 20px system-ui"; ctx.fillText("YOU WIN! CONGRATULATIONS!", W / 2 + 28, H / 2 - 24);
     ctx.fillStyle = "#ecfdf5"; ctx.font = "bold 14px system-ui"; ctx.fillText("You conquered all 30 levels of THE BARBED CAGE!", W / 2 + 28, H / 2 + 8);
-    ctx.fillStyle = "#a7f3d0"; ctx.font = "13px system-ui"; ctx.fillText(`Final Score: ${s.score}  |  Deaths: ${s.deathsCount}`, W / 2 + 28, H / 2 + 38);
+    ctx.fillStyle = "#a7f3d0"; ctx.font = "13px system-ui"; ctx.fillText(`Final Score: ${s.score}/100  |  Deaths: ${s.deathsCount}`, W / 2 + 28, H / 2 + 38);
   } else if (!s.mapOpen && !s.paused && s.openFaceTimer > 0) {
     const w2 = 540, x2 = Math.round((W - w2) / 2);
     ctx.fillStyle = "rgba(6,78,59,0.94)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2; ctx.fillRect(x2, 36, w2, 70); ctx.strokeRect(x2, 36, w2, 70);

@@ -1,7 +1,7 @@
-import { sfx } from "./sfx.js?v=1797935674";
-import { storage } from "./storage.js?v=1797935674";
-import { levels as L } from "./levels.js?v=1797935674";
-import { render } from "./render.js?v=1797935674";
+import { sfx } from "./sfx.js?v=1797936084";
+import { storage } from "./storage.js?v=1797936084";
+import { levels as L } from "./levels.js?v=1797936084";
+import { render } from "./render.js?v=1797936084";
 
 const STEP = 1 / 60, GRAVITY = 0.56, MOVE_SPEED = 4.6, SINGLE_JUMP = -10.8, DOUBLE_JUMP = -10.2;
 let canvas = null, ctx = null, uiCallbacks = { onSync: null, onScores: null, onToast: null };
@@ -92,7 +92,7 @@ function triggerDeath(msg, bx, by, col, snd) {
 function loadStage(idx, died, openedNew, restored) {
   let target = Math.max(0, Math.min(s.maxUnlocked, L.TOTAL_LEVELS - 1, idx)), demotedMsg = "";
   if (died) {
-    s.score = Math.max(0, s.score - 5); s.deathsCount++; s.levelFails++;
+    s.deathsCount++; s.levelFails++;
     if (s.levelFails > L.MAX_FAILS) {
       target = s.levelIdx > 0 ? s.levelIdx - 1 : 0; s.levelFails = 0;
       demotedMsg = s.levelIdx > 0 ? `6 FAILS! DROPPED TO LEVEL ${target + 1}!` : "6 FAILS! LEVEL 1 RESTARTED!";
@@ -418,8 +418,15 @@ function stepTick() {
       if (st.buttons.some((b) => !b.pressed)) { s.doorToastText = "PRESS BUTTON TO UNLOCK!"; s.doorToast = 45; }
       else {
         sfx.play("win"); s.clearedLvlNum = s.levelIdx + 1;
-        if (!s.clearedSet[s.levelIdx]) { const cb = s.levelFails === 0 ? 25 : 0, bb = st.buttons.length * 10, g = 100 + cb + bb; s.score += g; s.clearedSet[s.levelIdx] = true; s.lastClearBreakdown = `+${g} pts (100 Clear${cb ? " + 25 Clean" : ""}${bb ? ` + ${bb} Switch` : ""})`; }
-        else { s.score += 15; s.lastClearBreakdown = "+15 pts (Comeback Clear)"; }
+        if (!s.clearedSet[s.levelIdx]) {
+          const maxPts = s.clearedLvlNum <= 10 ? 2 : (s.clearedLvlNum <= 20 ? 3 : 5);
+          const gained = Math.max(1, maxPts - s.levelFails);
+          s.score = Math.min(100, s.score + gained);
+          s.clearedSet[s.levelIdx] = true;
+          s.lastClearBreakdown = `+${gained}/${maxPts} pts (${s.levelFails === 0 ? "Clean Clear" : `${s.levelFails} fail${s.levelFails === 1 ? "" : "s"}`}) - Total: ${s.score}/100`;
+        } else {
+          s.lastClearBreakdown = `Already cleared - Total: ${s.score}/100`;
+        }
         s.levelFails = 0; clearKeys();
         if (s.levelIdx >= L.TOTAL_LEVELS - 1) { s.won = true; s.maxUnlocked = L.TOTAL_LEVELS - 1; s.pendingNextIdx = L.TOTAL_LEVELS - 1; openMap("victory", L.TOTAL_LEVELS - 1); }
         else { s.pendingNextIdx = s.levelIdx + 1; s.maxUnlocked = Math.max(s.maxUnlocked, s.pendingNextIdx); openMap("clear", s.pendingNextIdx); }
